@@ -271,12 +271,21 @@ document.addEventListener('DOMContentLoaded', () => {
             convLabel.classList.add('has-file');
             convFileNameSpan.textContent = `${files.length} file(s) selected`;
             
-            convFileList.innerHTML = files.map((f, i) => `
-                <div style="display:flex; justify-content:space-between; padding:0.5rem; background:#f9fafb; margin-bottom:0.25rem; border-radius:4px; font-size:0.85rem;">
-                    <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:80%;">${f.name}</span>
-                    <span class="text-muted" style="margin-left:0.5rem;">${(f.size/1024/1024).toFixed(2)} MB</span>
-                </div>
-            `).join('');
+            convFileList.innerHTML = '';
+            files.forEach((f) => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; justify-content:space-between; padding:0.5rem; background:#f9fafb; margin-bottom:0.25rem; border-radius:4px; font-size:0.85rem;';
+                const nameSpan = document.createElement('span');
+                nameSpan.style.cssText = 'white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:80%;';
+                nameSpan.textContent = f.name;
+                const sizeSpan = document.createElement('span');
+                sizeSpan.className = 'text-muted';
+                sizeSpan.style.marginLeft = '0.5rem';
+                sizeSpan.textContent = `${(f.size / 1024 / 1024).toFixed(2)} MB`;
+                row.appendChild(nameSpan);
+                row.appendChild(sizeSpan);
+                convFileList.appendChild(row);
+            });
         }
 
         const convSubmitBtn = document.getElementById('conv-submit-btn');

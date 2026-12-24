@@ -50,13 +50,26 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const div = document.createElement('div');
             div.className = 'file-item';
-            div.innerHTML = `
-                <div class="file-item-info">
-                    <i class="fa-solid fa-file"></i>
-                    <span>${file.name}</span>
-                </div>
-                <button type="button" class="btn-icon remove-file-btn" data-index="${index}"><i class="fa-solid fa-trash text-error"></i></button>
-            `;
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'file-item-info';
+            const fileIcon = document.createElement('i');
+            fileIcon.className = 'fa-solid fa-file';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = file.name;
+            infoDiv.appendChild(fileIcon);
+            infoDiv.appendChild(nameSpan);
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-icon remove-file-btn';
+            removeBtn.dataset.index = String(index);
+            const trashIcon = document.createElement('i');
+            trashIcon.className = 'fa-solid fa-trash text-error';
+            removeBtn.appendChild(trashIcon);
+
+            div.appendChild(infoDiv);
+            div.appendChild(removeBtn);
             fileListDisplay.appendChild(div);
         });
         
@@ -97,8 +110,14 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.error || 'Conversion failed');
+                let errMsg = `Conversion failed (HTTP ${response.status})`;
+                try {
+                    const data = await response.json();
+                    if (data.error) errMsg = data.error;
+                } catch {
+                    // Non-JSON error body (e.g., proxy 502/413 HTML)
+                }
+                throw new Error(errMsg);
             }
 
             const blob = await response.blob();

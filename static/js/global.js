@@ -10,7 +10,12 @@ window.showToast = function(msg, type = 'error') {
     const bgColor = type === 'error' ? 'var(--error, #EF4444)' : 'var(--success, #10B981)';
     
     toast.className = `toast ${type}`;
-    toast.innerHTML = `<i class="fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i> ${msg}`;
+    const icon = document.createElement('i');
+    icon.className = `fa-solid fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}`;
+    const textSpan = document.createElement('span');
+    textSpan.textContent = String(msg ?? '');
+    toast.appendChild(icon);
+    toast.appendChild(textSpan);
     
     toast.style.padding = '1rem 1.5rem';
     toast.style.background = bgColor;

@@ -4,7 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}My PDF - All-in-One PDF Toolkit{% endblock %}</title>
+    <title>{% block title %}{{ site_name }} - Free All-in-One Online PDF Toolkit{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Merge, split, convert, watermark, number, OCR, protect, and unlock PDF files online for free with {{ site_name }}. Fast, simple, and privacy-focused.{% endblock %}">
+    <meta property="og:title" content="{{ self.title() }}">
+    <meta property="og:description" content="{{ self.meta_description() }}">
+    <meta property="og:type" content="website">
+    {% if adsense_client %}
+    <meta name="google-adsense-account" content="{{ adsense_client }}">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}"
+        crossorigin="anonymous"></script>
+    {% endif %}
 
     <!-- Modern Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,7 +81,7 @@
                 <a href="/"
                     class="flex items-center gap-2 text-[22px] font-extrabold font-heading text-primary hover:opacity-90 transition">
                     <i class="fa-solid fa-file-pdf text-gradient text-2xl"></i>
-                    <span>PDF Mandi</span>
+                    <span>{{ site_name }}</span>
                 </a>
 
                 <!-- Desktop Navigation Elements -->
@@ -383,7 +392,6 @@
                 </div>
             </div>
         </div>
-        </div>
     </nav>
 
     <!-- Content Router Wrapper -->
@@ -391,46 +399,92 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Modern Footer -->
+    <!-- Official Company Footer -->
     <footer class="mt-auto bg-slate-900 border-t border-slate-800 text-slate-300">
-        <div class="max-w-7xl mx-auto px-6 py-12">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="max-w-7xl mx-auto px-6 pt-14 pb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-slate-800">
 
-                <!-- Logo & Brand -->
-                <div class="flex flex-col items-center md:items-start">
-                    <a href="/" class="flex items-center gap-3 mb-2 group">
+                <!-- Brand, Email & Socials -->
+                <div class="space-y-4">
+                    <a href="/" class="inline-flex items-center gap-3 group">
                         <div
                             class="w-10 h-10 bg-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-colors border border-indigo-500/30">
                             <i class="fa-solid fa-file-pdf text-xl"></i>
                         </div>
-                        <span class="text-xl font-bold font-heading text-white tracking-tight">PDF Mandi</span>
+                        <span class="text-xl font-bold font-heading text-white tracking-tight">{{ site_name }}</span>
                     </a>
-                    <p class="text-sm text-slate-400">Making document management effortless.</p>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Free, fast, and privacy-focused online PDF toolkit to merge, split, convert, organize, and protect documents effortlessly.
+                    </p>
+                    <a href="mailto:{{ contact_email }}"
+                        class="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-indigo-400 transition-colors break-all">
+                        <i class="fa-solid fa-envelope text-indigo-400"></i>
+                        <span>{{ contact_email }}</span>
+                    </a>
+                    <!-- Social Links (Update SOCIAL_LINKEDIN / SOCIAL_TWITTER / SOCIAL_INSTAGRAM in env or replace href below) -->
+                    <div class="flex items-center gap-3 pt-1">
+                        <a href="{{ social_linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+                            class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-indigo-600 flex items-center justify-center text-slate-300 hover:text-white transition-all hover:-translate-y-0.5">
+                            <i class="fa-brands fa-linkedin-in text-base"></i>
+                        </a>
+                        <a href="{{ social_twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X"
+                            class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition-all hover:-translate-y-0.5">
+                            <i class="fa-brands fa-x-twitter text-base"></i>
+                        </a>
+                        <a href="{{ social_instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                            class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-pink-600 flex items-center justify-center text-slate-300 hover:text-white transition-all hover:-translate-y-0.5">
+                            <i class="fa-brands fa-instagram text-base"></i>
+                        </a>
+                    </div>
                 </div>
 
-                <!-- Copyright & Sponsor -->
-                <div class="flex flex-col items-center">
-                    <p class="text-[15px] font-medium mb-1">&copy; 2026 PDF Mandi.</p>
-                    <p class="text-sm font-semibold text-slate-400 flex items-center gap-1">Powered by <a href="https://skillmandi.vercel.app/"
-                            class="text-indigo-400 hover:text-indigo-300 transition-colors ml-1">Skill Mandi</a></p>
+                <!-- Popular Tools -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Popular Tools</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="/merge" class="hover:text-white transition-colors">Merge PDF</a></li>
+                        <li><a href="/split" class="hover:text-white transition-colors">Split PDF</a></li>
+                        <li><a href="/pdf-to-word" class="hover:text-white transition-colors">PDF to Word</a></li>
+                        <li><a href="/word-to-pdf" class="hover:text-white transition-colors">Word to PDF</a></li>
+                        <li><a href="/pdf-to-excel" class="hover:text-white transition-colors">PDF to Excel</a></li>
+                        <li><a href="/jpg-to-pdf" class="hover:text-white transition-colors">JPG to PDF</a></li>
+                    </ul>
                 </div>
 
-                <!-- Social Links -->
-                <div class="flex items-center gap-4">
-                    <a href="#"
-                        class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-all transform hover:-translate-y-1">
-                        <i class="fa-brands fa-instagram text-lg"></i>
-                    </a>
-                    <a href="#"
-                        class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-all transform hover:-translate-y-1">
-                        <i class="fa-brands fa-x-twitter text-lg"></i>
-                    </a>
-                    <a href="#"
-                        class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-all transform hover:-translate-y-1">
-                        <i class="fa-solid fa-envelope text-lg"></i>
-                    </a>
+                <!-- More Tools -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Organize &amp; Security</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="/protect-pdf" class="hover:text-white transition-colors">Protect PDF</a></li>
+                        <li><a href="/unprotect-pdf" class="hover:text-white transition-colors">Unlock PDF</a></li>
+                        <li><a href="/watermark" class="hover:text-white transition-colors">Watermark PDF</a></li>
+                        <li><a href="/page-number" class="hover:text-white transition-colors">Number PDF</a></li>
+                        <li><a href="/rearrange" class="hover:text-white transition-colors">Rearrange Pages</a></li>
+                        <li><a href="/pdf-to-ocr" class="hover:text-white transition-colors">PDF to OCR</a></li>
+                    </ul>
                 </div>
 
+                <!-- Company & Legal -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Company &amp; Legal</h3>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="/about" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="/contact" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="/privacy-policy" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="/terms" class="hover:text-white transition-colors">Terms &amp; Conditions</a></li>
+                        <li><a href="/disclaimer" class="hover:text-white transition-colors">Disclaimer</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom Legal Bar -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>&copy; {{ current_year }} {{ site_name }}. All rights reserved.</p>
+                <p class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+                    <span>Your files are processed securely and automatically deleted.</span>
+                </p>
             </div>
         </div>
     </footer>
@@ -455,31 +509,10 @@
                 }
             });
         }
-
-        // Native Toast handler
-        window.showToast = function (message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const isErr = type === 'error';
-
-            toast.className = `px-5 py-4 rounded-xl shadow-xl font-semibold text-[14px] text-white pointer-events-auto transform translate-y-8 opacity-0 transition-all duration-300 flex items-center gap-3 ${isErr ? 'bg-red-500 shadow-red-500/20' : 'bg-slate-800 shadow-slate-800/20'}`;
-            toast.innerHTML = `<i class="fa-solid ${isErr ? 'fa-circle-exclamation text-red-200' : 'fa-circle-check text-emerald-400'} text-lg"></i> <span>${message}</span>`;
-
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-8', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'scale-95');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        };
     </script>
 
     <!-- Retain existing global script binding if used -->
     <script src="{{ url_for('static', filename='js/global.js') }}"></script>
-
-    <!-- Ads Management Script -->
-    <script src="{{ url_for('static', filename='js/ads.js') }}"></script>
 
     {% block extra_scripts %}{% endblock %}
 </body>

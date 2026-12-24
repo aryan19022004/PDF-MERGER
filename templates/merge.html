@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
-{% block title %}Merge PDF Forms - My PDF{% endblock %}
+{% block title %}Merge PDF Online Free - {{ site_name }}{% endblock %}
+{% block meta_description %}Combine multiple PDF files into one document in any order with custom page ranges. Free, fast, and secure online PDF merger.{% endblock %}
 
 {% block content %}
 <div class="text-center mb-8 px-4">
@@ -34,6 +35,19 @@
             </button>
         </div>
     </form>
+
+    <section class="mt-12 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 md:p-8 text-slate-600">
+        <h2 class="text-xl font-bold font-heading text-slate-800 mb-3">How to Merge PDF Files</h2>
+        <ol class="list-decimal pl-5 space-y-2 text-sm leading-relaxed">
+            <li>Select at least two PDF documents using the <strong>Choose PDF</strong> buttons (add more with <strong>Add Another Document</strong>).</li>
+            <li>Optionally enter specific page ranges such as <code>1-3, 5</code> to include only the pages you need.</li>
+            <li>Drag the grip icon to reorder your documents, then click <strong>Merge PDFs</strong> to download your combined file.</li>
+        </ol>
+        <p class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
+            <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
+            Files are merged securely in memory and never stored permanently.
+        </p>
+    </section>
 </div>
 
 <!-- Template for a PDF Block -->

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Terms &amp; Conditions - {{ site_name }}{% endblock %}
+{% block meta_description %}Terms and Conditions governing the use of {{ site_name }} online PDF tools and conversion services.{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl w-full mx-auto px-4 py-6">
+    <div class="text-center mb-10">
+        <h1 class="text-4xl md:text-5xl font-extrabold font-heading text-gradient mb-3">Terms &amp; Conditions</h1>
+        <p class="text-sm text-slate-400">Last updated: {{ current_year }}</p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-10 space-y-7 text-slate-600 leading-relaxed text-[15px]">
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">1. Acceptance of Terms</h2>
+            <p>By accessing or using <strong>{{ site_name }}</strong>, you agree to be bound by these Terms &amp; Conditions. If you do not agree with any part of these terms, please discontinue using the website.</p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">2. Acceptable Use</h2>
+            <p class="mb-2">You agree to use our tools only for lawful purposes. You must not:</p>
+            <ul class="list-disc pl-5 space-y-1.5">
+                <li>Upload files containing malware, viruses, or malicious code.</li>
+                <li>Attempt to overload, disrupt, reverse-engineer, or bypass security limits on our servers.</li>
+                <li>Use our services to process documents you do not have legal rights or authorization to modify or convert (including removing passwords from files you do not own).</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">3. File Ownership &amp; Backups</h2>
+            <p>You retain full ownership and copyright of all files you upload and download. Because files are processed temporarily and not archived, always keep a backup copy of your original documents before using any tool.</p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">4. Service Availability &amp; Limits</h2>
+            <p>We strive to keep {{ site_name }} fast and available, but we may enforce fair-use limits (such as the {{ max_upload_mb }} MB upload cap and page limits) or temporarily suspend tools for maintenance and updates without prior notice.</p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">5. Limitation of Liability</h2>
+            <p>All tools are provided on an "as-is" and "as-available" basis without warranties of any kind. {{ site_name }} shall not be liable for any direct, indirect, incidental, or consequential damages—including data loss, formatting differences, or business interruption—arising from the use of our services.</p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">6. Intellectual Property</h2>
+            <p>The {{ site_name }} brand name, site design, layout, and original code are protected by applicable intellectual property laws and may not be copied or redistributed without permission.</p>
+        </section>
+
+        <section>
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">7. Changes to Terms</h2>
+            <p>We may revise these Terms &amp; Conditions at any time. Continued use of the website after updates means you accept the revised terms.</p>
+        </section>
+
+        <section class="pt-4 border-t border-slate-100">
+            <h2 class="text-xl font-bold font-heading text-slate-800 mb-2">8. Contact</h2>
+            <p>Questions about these terms can be sent to <a href="mailto:{{ contact_email }}" class="text-primary font-semibold hover:underline">{{ contact_email }}</a>.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

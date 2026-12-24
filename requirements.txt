@@ -3,10 +3,11 @@ pypdf==4.2.0
 werkzeug==3.0.3
 Pillow>=10.0.0
 python-pptx>=0.6.22
-PyMuPDF
-pdf2docx
+PyMuPDF>=1.24.0
+pdf2docx>=0.5.8
 docx2pdf; sys_platform == 'win32'
 comtypes; sys_platform == 'win32'
-pandas
-openpyxl
-gunicorn
+pywin32; sys_platform == 'win32'
+pandas>=2.0.0
+openpyxl>=3.1.0
+gunicorn>=22.0.0

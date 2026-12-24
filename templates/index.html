@@ -290,4 +290,65 @@
 
     </div>
 </section>
+
+<!-- Helpful Guide & FAQ Section (SEO & User Clarity) -->
+<section class="max-w-6xl mx-auto px-4 pb-16 space-y-12">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 md:p-12">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-extrabold font-heading text-slate-800 mb-3">Why Use {{ site_name }}?</h2>
+            <p class="text-slate-500 max-w-2xl mx-auto">Built to handle everyday PDF jobs quickly without sign-ups, watermarks, or unnecessary software downloads.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                <div class="w-11 h-11 rounded-xl bg-indigo-100 text-primary flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3 class="font-bold text-slate-800 mb-1.5">Automatic File Cleanup</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Server-side uploads are handled in memory or temporary folders deleted right after your download finishes. OCR tools even run locally inside your browser.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-bolt"></i></div>
+                <h3 class="font-bold text-slate-800 mb-1.5">Simple 3-Step Workflow</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Choose any tool above, upload your file, customize page ranges or options if needed, and download your processed document in seconds.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                <div class="w-11 h-11 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-mobile-screen"></i></div>
+                <h3 class="font-bold text-slate-800 mb-1.5">Works on Every Device</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">Use {{ site_name }} on Windows, macOS, Linux, Android, or iOS right from any modern web browser—no installation required.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto">
+        <h2 class="text-3xl font-extrabold font-heading text-slate-800 text-center mb-8">Frequently Asked Questions</h2>
+        <div class="space-y-4">
+            <details class="group bg-white rounded-2xl border border-slate-100 shadow-sm p-5" open>
+                <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                    <span>Is {{ site_name }} completely free to use?</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">Yes. All available PDF utilities—merging, splitting, converting, watermarking, page numbering, OCR, and password protection—are free to use with no account required.</p>
+            </details>
+            <details class="group bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                    <span>Are my uploaded PDF files stored on your server?</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">No. Files are processed in memory or isolated temporary directories and automatically removed as soon as the conversion is complete. Read our <a href="/privacy-policy" class="text-primary hover:underline">Privacy Policy</a> for full details.</p>
+            </details>
+            <details class="group bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                    <span>What is the maximum file size supported?</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">You can upload files up to {{ max_upload_mb }} MB per request. For very large documents, consider splitting them into smaller parts first using our <a href="/split" class="text-primary hover:underline">Split PDF</a> tool.</p>
+            </details>
+            <details class="group bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <summary class="font-bold text-slate-800 cursor-pointer list-none flex justify-between items-center">
+                    <span>Can I convert or merge password-protected PDFs?</span>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <p class="text-sm text-slate-600 mt-3 leading-relaxed">Encrypted PDFs must be unlocked first using our <a href="/unprotect-pdf" class="text-primary hover:underline">Unlock PDF</a> tool (with the valid password) before running merge, split, or conversion tools.</p>
+            </details>
+        </div>
+    </div>
+</section>
 {% endblock %}

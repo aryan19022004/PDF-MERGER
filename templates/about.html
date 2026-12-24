@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}About Us - {{ site_name }}{% endblock %}
+{% block meta_description %}Learn about {{ site_name }}, our free online PDF toolkit built for fast, secure, and private document management directly in your browser.{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl w-full mx-auto px-4 py-6">
+    <div class="text-center mb-10">
+        <h1 class="text-4xl md:text-5xl font-extrabold font-heading text-gradient mb-4">About {{ site_name }}</h1>
+        <p class="text-lg text-slate-500 max-w-2xl mx-auto">Simple, fast, and privacy-focused PDF tools built to help students, professionals, and teams work with documents effortlessly.</p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 md:p-10 space-y-8 text-slate-600 leading-relaxed">
+        <section>
+            <h2 class="text-2xl font-bold font-heading text-slate-800 mb-3">Our Mission</h2>
+            <p>Working with PDF files shouldn't require expensive desktop software, complicated sign-ups, or risky downloads. {{ site_name }} brings everyday document tasks—merging, splitting, converting, organizing, adding watermarks, extracting text with OCR, and encrypting PDFs—into one clean web toolkit that works on any device.</p>
+        </section>
+
+        <section>
+            <h2 class="text-2xl font-bold font-heading text-slate-800 mb-4">What Makes {{ site_name }} Different</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-5">
+                    <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center mb-3"><i class="fa-solid fa-bolt"></i></div>
+                    <h3 class="font-bold text-slate-800 mb-1">Fast &amp; Easy</h3>
+                    <p class="text-sm text-slate-600">No accounts or installations required. Upload your file, pick your options, and download in seconds.</p>
+                </div>
+                <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3 class="font-bold text-slate-800 mb-1">Privacy First</h3>
+                    <p class="text-sm text-slate-600">Uploaded files are processed in memory or isolated temporary directories that are deleted immediately after processing.</p>
+                </div>
+                <div class="bg-violet-50/60 border border-violet-100 rounded-2xl p-5">
+                    <div class="w-10 h-10 rounded-xl bg-secondary text-white flex items-center justify-center mb-3"><i class="fa-solid fa-layer-group"></i></div>
+                    <h3 class="font-bold text-slate-800 mb-1">All-in-One Suite</h3>
+                    <p class="text-sm text-slate-600">Convert between PDF, Word, Excel, PowerPoint, and images, organize pages, or run browser-based OCR.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-2xl font-bold font-heading text-slate-800 mb-3">How We Keep It Free</h2>
+            <p>{{ site_name }} is supported by lightweight, non-intrusive advertising so that core PDF utilities remain free to use for everyone. We never sell your uploaded documents or share their contents with advertisers.</p>
+        </section>
+
+        <section class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="text-sm text-slate-500">Have feedback, a bug report, or a feature suggestion?</p>
+            <a href="/contact" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-indigo-700 text-white font-semibold rounded-xl transition-colors">
+                <i class="fa-solid fa-envelope"></i> Contact Us
+            </a>
+        </section>
+    </div>
+</div>
+{% endblock %}
