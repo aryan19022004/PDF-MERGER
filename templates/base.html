@@ -4,11 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{{ site_name }} - Free All-in-One Online PDF Toolkit{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Merge, split, convert, watermark, number, OCR, protect, and unlock PDF files online for free with {{ site_name }}. Fast, simple, and privacy-focused.{% endblock %}">
-    <meta property="og:title" content="{{ self.title() }}">
-    <meta property="og:description" content="{{ self.meta_description() }}">
+    <title>{% block title %}{{ seo.title if seo and seo.title else site_name ~ ' - Free Online PDF Tools' }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ seo.description if seo and seo.description else 'Merge, split, convert, watermark, number, OCR, protect, and unlock PDF files online for free with ' ~ site_name ~ '.' }}{% endblock %}">
+    {% if seo and seo.keywords %}
+    <meta name="keywords" content="{{ seo.keywords }}">
+    {% endif %}
+    <meta name="robots" content="{% if seo and seo.noindex %}noindex, nofollow{% else %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endif %}">
+    <meta name="author" content="{{ site_name }}">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="{{ site_name }}">
+    <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ seo.title if seo and seo.title else site_name }}">
+    <meta property="og:description" content="{{ seo.description if seo and seo.description else '' }}">
+    <meta property="og:image" content="{{ og_image_url }}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ seo.title if seo and seo.title else site_name }}">
+    <meta name="twitter:description" content="{{ seo.description if seo and seo.description else '' }}">
+    <meta name="twitter:image" content="{{ og_image_url }}">
+
+    {% if seo_json_ld %}
+    <script type="application/ld+json">{{ seo_json_ld|safe }}</script>
+    {% endif %}
+
     {% if adsense_client %}
     <meta name="google-adsense-account" content="{{ adsense_client }}">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense_client }}"

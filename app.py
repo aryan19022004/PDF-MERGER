@@ -19,6 +19,8 @@ import fitz  # PyMuPDF
 import pandas as pd
 from flask import Flask, Response, jsonify, render_template, request, send_file
 from markupsafe import escape
+import json
+from seo_data import get_seo_for_path
 from pdf2docx import Converter as PDF2Docx
 from PIL import Image
 from pptx import Presentation
@@ -124,9 +126,90 @@ SITEMAP_PATHS = [
 ]
 
 
+def _build_json_ld(path, seo, base_url):
+    """Build valid Schema.org JSON-LD graph for Google rich results."""
+    canonical = f"{base_url}{path}" if path != '/' else f"{base_url}/"
+    logo_url = f"{base_url}/static/favicon.png"
+    graph = []
+
+    if path == '/':
+        same_as = [u for u in (SOCIAL_LINKEDIN, SOCIAL_TWITTER, SOCIAL_INSTAGRAM) if u.startswith(('http://', 'https://'))]
+        org = {
+            '@type': 'Organization',
+            'name': SITE_NAME,
+            'url': f"{base_url}/",
+            'logo': logo_url,
+            'email': CONTACT_EMAIL,
+        }
+        if same_as:
+            org['sameAs'] = same_as
+        graph.append(org)
+        graph.append({
+            '@type': 'WebSite',
+            'name': SITE_NAME,
+            'url': f"{base_url}/",
+            'description': seo.get('description', ''),
+        })
+    elif seo.get('category'):
+        graph.append({
+            '@type': 'WebApplication',
+            'name': f"{seo.get('name', SITE_NAME)} - {SITE_NAME}",
+            'url': canonical,
+            'description': seo.get('description', ''),
+            'applicationCategory': seo.get('category', 'UtilitiesApplication'),
+            'operatingSystem': 'All',
+            'browserRequirements': 'Requires a modern web browser with JavaScript enabled',
+            'offers': {
+                '@type': 'Offer',
+                'price': '0',
+                'priceCurrency': 'USD',
+            },
+        })
+        graph.append({
+            '@type': 'BreadcrumbList',
+            'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': f"{base_url}/"},
+                {'@type': 'ListItem', 'position': 2, 'name': seo.get('name', ''), 'item': canonical},
+            ],
+        })
+        if seo.get('how_to'):
+            graph.append({
+                '@type': 'HowTo',
+                'name': f"How to use {seo.get('name', '')} online",
+                'description': seo.get('description', ''),
+                'step': [
+                    {'@type': 'HowToStep', 'position': i + 1, 'text': step}
+                    for i, step in enumerate(seo['how_to'])
+                ],
+            })
+
+    if seo.get('faqs'):
+        graph.append({
+            '@type': 'FAQPage',
+            'mainEntity': [
+                {
+                    '@type': 'Question',
+                    'name': q,
+                    'acceptedAnswer': {'@type': 'Answer', 'text': a},
+                }
+                for q, a in seo['faqs']
+            ],
+        })
+
+    if not graph:
+        return ''
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+
+
 @app.context_processor
 def inject_site_globals():
     valid_client = ADSENSE_CLIENT_ID if ADSENSE_CLIENT_RE.match(ADSENSE_CLIENT_ID) else ''
+    base_url = get_base_url()
+    req_path = request.path or '/'
+    seo = get_seo_for_path(req_path)
+    canonical_url = f"{base_url}{req_path}" if req_path != '/' else f"{base_url}/"
+    og_image_url = f"{base_url}/static/favicon.png"
+    seo_json_ld = _build_json_ld(req_path, seo, base_url)
     return {
         'site_name': SITE_NAME,
         'contact_email': CONTACT_EMAIL,
@@ -136,6 +219,10 @@ def inject_site_globals():
         'adsense_client': valid_client,
         'current_year': datetime.now(timezone.utc).year,
         'max_upload_mb': max_mb,
+        'seo': seo,
+        'canonical_url': canonical_url,
+        'og_image_url': og_image_url,
+        'seo_json_ld': seo_json_ld,
     }
 
 
@@ -374,9 +461,26 @@ def robots_txt():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /api/\n"
+        "Disallow: /edit\n"
         f"Sitemap: {base}/sitemap.xml\n"
     )
     return Response(body, mimetype='text/plain')
+
+
+@app.route('/site.webmanifest', methods=['GET'])
+def site_webmanifest():
+    manifest = {
+        'name': f"{SITE_NAME} - Free Online PDF Tools",
+        'short_name': SITE_NAME,
+        'start_url': '/',
+        'display': 'standalone',
+        'background_color': '#eef2ff',
+        'theme_color': '#4f46e5',
+        'icons': [
+            {'src': '/static/favicon.png', 'sizes': '192x192', 'type': 'image/png'},
+        ],
+    }
+    return Response(json.dumps(manifest), mimetype='application/manifest+json')
 
 
 @app.route('/sitemap.xml', methods=['GET'])

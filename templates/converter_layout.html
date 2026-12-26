@@ -1,6 +1,4 @@
 {% extends 'base.html' %}
-{% block title %}{{ title }} - {{ site_name }}{% endblock %}
-{% block meta_description %}{{ subtitle }} Convert files online for free with {{ site_name }} — fast, simple, and no sign-up required.{% endblock %}
 
 {% block content %}
 <div class="text-center mb-8 px-4">
@@ -44,21 +42,8 @@
             </button>
         </div>
     </form>
-
-    <!-- Helpful How-To Guide -->
-    <section class="mt-12 bg-white rounded-2xl border border-slate-100 shadow-sm p-6 md:p-8 text-slate-600">
-        <h2 class="text-xl font-bold font-heading text-slate-800 mb-3">How to Use {{ title }}</h2>
-        <ol class="list-decimal pl-5 space-y-2 text-sm leading-relaxed">
-            <li>Click <strong>Choose files</strong> or drag and drop one or more supported files into the box above (up to {{ max_upload_mb }} MB total per request).</li>
-            <li>Review your selected files and remove any unwanted items or add more before converting.</li>
-            <li>Click <strong>Convert to {{ target_ext }}</strong> and wait a few moments while your converted file downloads automatically. Multiple files are bundled into a single ZIP archive.</li>
-        </ol>
-        <p class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
-            <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
-            Uploaded files are processed in temporary storage and deleted immediately after conversion. See our <a href="/privacy-policy" class="text-primary hover:underline">Privacy Policy</a> for details.
-        </p>
-    </section>
 </div>
+{% include 'partials/tool_seo_section.html' %}
 {% endblock %}
 
 {% block extra_scripts %}
