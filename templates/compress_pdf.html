@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center mb-8 px-4">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-primary text-xs font-bold uppercase tracking-wider mb-3 border border-indigo-100">
+        <i class="fa-solid fa-bolt"></i> Exact Target Size
+    </span>
+    <h1 class="text-4xl md:text-5xl font-extrabold font-heading text-slate-800 mb-4 text-gradient">{{ seo.name }}</h1>
+    <p class="text-[17px] text-slate-500 max-w-2xl mx-auto">Shrink any PDF under <strong>50 KB, 100 KB, 200 KB, 500 KB</strong>, or any custom KB limit—ideal for resumes, exam portals, and govt forms.</p>
+</div>
+
+<div class="max-w-[800px] w-full mx-auto px-4">
+    <!-- Upload Zone -->
+    <div id="compress-upload-zone" class="relative group cursor-pointer w-full bg-white border-2 border-dashed border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50/50 rounded-2xl p-12 text-center transition-all duration-300">
+        <div class="w-20 h-20 mx-auto bg-indigo-50 text-primary rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm group-hover:scale-110 transition-transform duration-300">
+            <i class="fa-solid fa-file-zipper"></i>
+        </div>
+        <h3 class="text-2xl font-bold font-heading text-slate-800 mb-2">Choose PDF file</h3>
+        <p class="text-slate-500 font-medium">or drop PDF here (up to {{ max_upload_mb }} MB)</p>
+        <input type="file" id="compress-file-input" accept="application/pdf,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+    </div>
+
+    <!-- Settings Form (Hidden until upload) -->
+    <form id="compress-form" action="/api/compress-pdf" method="POST" enctype="multipart/form-data" class="hidden mt-6 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl border border-slate-100 p-6 md:p-8">
+        <input type="file" id="compress-form-file" name="pdf_file" class="hidden">
+
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 gap-3">
+            <div class="flex items-center gap-4 min-w-0">
+                <i class="fa-solid fa-file-pdf text-2xl text-red-500 shrink-0"></i>
+                <div class="min-w-0">
+                    <span id="compress-file-name" class="font-semibold text-slate-700 block truncate">Document.pdf</span>
+                    <span id="compress-file-size" class="text-xs font-bold text-slate-400">Original size: —</span>
+                </div>
+            </div>
+            <button type="button" id="remove-compress-file" title="Remove File" class="w-10 h-10 shrink-0 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-colors flex items-center justify-center">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </div>
+
+        <!-- Target KB Presets -->
+        <div class="mb-6">
+            <label class="block text-sm font-bold text-slate-700 mb-3">Select Target File Size</label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4" id="compress-presets">
+                {% for kb in [50, 100, 200, 500] %}
+                <button type="button" data-kb="{{ kb }}" class="preset-btn px-4 py-3 rounded-xl border-2 text-sm font-bold transition-all {% if default_target_kb == kb %}border-primary bg-indigo-50 text-primary{% else %}border-slate-200 bg-white text-slate-700 hover:border-indigo-300{% endif %}">
+                    {{ kb }} KB
+                </button>
+                {% endfor %}
+                <button type="button" data-kb="custom" class="preset-btn px-4 py-3 rounded-xl border-2 text-sm font-bold transition-all border-slate-200 bg-white text-slate-700 hover:border-indigo-300">
+                    Custom
+                </button>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <label for="target-kb-input" class="block text-sm font-bold text-slate-700">Target Maximum Size (KB)</label>
+                    <p class="text-xs text-slate-500">Range: 10 KB – {{ max_upload_mb * 1024 }} KB</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="number" id="target-kb-input" name="target_kb" value="{{ default_target_kb }}" min="10" max="{{ max_upload_mb * 1024 }}" required class="w-32 px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none font-bold text-slate-800 text-right">
+                    <span class="font-bold text-slate-500 text-sm">KB</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+            <button type="submit" id="compress-submit-btn" class="w-full sm:w-auto px-8 py-3.5 bg-primary hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2 text-lg">
+                <span class="btn-text">Compress PDF</span>
+                <i class="fa-solid fa-compress text-sm"></i>
+                <svg class="spinner hidden w-5 h-5 ml-2" viewBox="0 0 50 50">
+                    <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5" stroke="#fff"></circle>
+                </svg>
+            </button>
+        </div>
+    </form>
+
+    <!-- Result Card (Hidden until done) -->
+    <div id="compress-result" class="hidden mt-6 bg-white shadow-[0_8px_30px_rgb(0,0,0,0.06)] rounded-2xl border border-slate-100 p-6 md:p-8">
+        <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+                <span id="result-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2"></span>
+                <h3 class="text-2xl font-extrabold font-heading text-slate-800">Compression Complete!</h3>
+                <p id="result-note" class="text-sm text-slate-500 mt-1"></p>
+            </div>
+            <div class="text-right shrink-0">
+                <span id="result-saved-pct" class="text-3xl font-extrabold font-heading text-emerald-600 block">-0%</span>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Saved</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 text-center">
+            <div>
+                <p class="text-[11px] uppercase font-bold text-slate-400">Original</p>
+                <p id="result-orig-size" class="text-base sm:text-lg font-bold text-slate-700 mt-0.5">—</p>
+            </div>
+            <div class="flex items-center justify-center text-slate-300 text-xl">
+                <i class="fa-solid fa-arrow-right-long"></i>
+            </div>
+            <div>
+                <p class="text-[11px] uppercase font-bold text-slate-400">Compressed</p>
+                <p id="result-new-size" class="text-base sm:text-lg font-extrabold text-primary mt-0.5">—</p>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="download-compressed-btn" class="flex-1 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 text-base">
+                <i class="fa-solid fa-download"></i> Download Compressed PDF
+            </button>
+            <button type="button" id="compress-another-btn" class="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-left"></i> Compress Another
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick SEO Preset Links -->
+    <div class="mt-8 flex flex-wrap justify-center gap-2 text-xs font-semibold">
+        <a href="/compress-pdf-to-50kb" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-primary transition-colors">Compress to 50 KB</a>
+        <a href="/compress-pdf-to-100kb" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-primary transition-colors">Compress to 100 KB</a>
+        <a href="/compress-pdf-to-200kb" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-primary transition-colors">Compress to 200 KB</a>
+        <a href="/compress-pdf-to-500kb" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-primary transition-colors">Compress to 500 KB</a>
+    </div>
+</div>
+
+{% include 'partials/tool_seo_section.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/compress.js') }}"></script>
+{% endblock %}

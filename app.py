@@ -22,7 +22,7 @@ from markupsafe import escape
 import json
 from seo_data import get_seo_for_path
 from pdf2docx import Converter as PDF2Docx
-from PIL import Image
+from PIL import Image, ImageOps
 from pptx import Presentation
 from pptx.util import Inches
 from pypdf import PdfReader, PdfWriter
@@ -62,7 +62,7 @@ app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=8)
 # Site & Google AdSense settings (configured via environment variables)
 SITE_NAME = os.environ.get('SITE_NAME', 'DocBind').strip() or 'DocBind'
 SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
-CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'docbind@gmail.com').strip() or 'docbind@gmail.com'
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', 'docbind.pdf@gmail.com').strip() or 'docbind.pdf@gmail.com'
 SOCIAL_LINKEDIN = os.environ.get('SOCIAL_LINKEDIN', '#').strip() or '#'
 SOCIAL_TWITTER = os.environ.get('SOCIAL_TWITTER', '#').strip() or '#'
 SOCIAL_INSTAGRAM = os.environ.get('SOCIAL_INSTAGRAM', '#').strip() or '#'
@@ -99,6 +99,14 @@ FONT_FAMILY_MAP = {
 # Routes listed in sitemap.xml
 SITEMAP_PATHS = [
     ('/', '1.0', 'weekly'),
+    ('/compress-pdf', '1.0', 'weekly'),
+    ('/compress-pdf-to-50kb', '0.9', 'monthly'),
+    ('/compress-pdf-to-100kb', '0.9', 'monthly'),
+    ('/compress-pdf-to-200kb', '0.9', 'monthly'),
+    ('/compress-pdf-to-500kb', '0.9', 'monthly'),
+    ('/id-card-to-pdf', '0.95', 'monthly'),
+    ('/sign-pdf', '0.95', 'monthly'),
+    ('/edit', '0.9', 'monthly'),
     ('/merge', '0.9', 'monthly'),
     ('/split', '0.9', 'monthly'),
     ('/page-number', '0.8', 'monthly'),
@@ -461,7 +469,6 @@ def robots_txt():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /api/\n"
-        "Disallow: /edit\n"
         f"Sitemap: {base}/sitemap.xml\n"
     )
     return Response(body, mimetype='text/plain')
@@ -546,6 +553,41 @@ def index():
 @app.route('/merge')
 def merge_page():
     return render_template('merge.html')
+
+
+@app.route('/compress-pdf')
+def compress_pdf_page():
+    return render_template('compress_pdf.html', default_target_kb=200)
+
+
+@app.route('/compress-pdf-to-50kb')
+def compress_pdf_50kb_page():
+    return render_template('compress_pdf.html', default_target_kb=50)
+
+
+@app.route('/compress-pdf-to-100kb')
+def compress_pdf_100kb_page():
+    return render_template('compress_pdf.html', default_target_kb=100)
+
+
+@app.route('/compress-pdf-to-200kb')
+def compress_pdf_200kb_page():
+    return render_template('compress_pdf.html', default_target_kb=200)
+
+
+@app.route('/compress-pdf-to-500kb')
+def compress_pdf_500kb_page():
+    return render_template('compress_pdf.html', default_target_kb=500)
+
+
+@app.route('/id-card-to-pdf')
+def id_card_to_pdf_page():
+    return render_template('id_card_to_pdf.html')
+
+
+@app.route('/sign-pdf')
+def sign_pdf_page():
+    return render_template('sign_pdf.html')
 
 
 @app.route('/split', methods=['GET', 'POST'])
@@ -699,6 +741,531 @@ def page_number():
 # ==========================================
 # TOOL API ENDPOINTS
 # ==========================================
+def _save_optimized_pdf(doc):
+    """Strip unused metadata/fonts and save with maximum lossless PDF compression."""
+    try:
+        doc.subset_fonts()
+    except Exception:
+        pass
+    try:
+        doc.set_metadata({})
+        doc.del_xml_metadata()
+    except Exception:
+        pass
+    out_buf = BytesIO()
+    doc.save(
+        out_buf,
+        garbage=4,
+        deflate=True,
+        deflate_images=True,
+        deflate_fonts=True,
+        clean=True,
+    )
+    return out_buf.getvalue()
+
+
+def _recompress_pdf_images(pdf_bytes, max_dim, quality):
+    """Re-encode embedded images inside a PDF while keeping vector text sharp."""
+    doc = fitz.open(stream=pdf_bytes, filetype='pdf')
+    try:
+        done_xrefs = set()
+        replaced_any = False
+        for page in doc:
+            for img_info in page.get_images(full=True):
+                xref = img_info[0]
+                if xref in done_xrefs:
+                    continue
+                done_xrefs.add(xref)
+                try:
+                    pix = fitz.Pixmap(doc, xref)
+                    if pix.width < 16 or pix.height < 16:
+                        pix = None
+                        continue
+                    # Flatten alpha or convert CMYK/other colorspaces to RGB
+                    if pix.n - pix.alpha != 3 or pix.alpha:
+                        rgb_pix = fitz.Pixmap(fitz.csRGB, pix)
+                        pix = rgb_pix
+
+                    pil_img = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
+                    pix = None
+
+                    with pil_img:
+                        w, h = pil_img.size
+                        longest = max(w, h)
+                        if longest > max_dim:
+                            scale = max_dim / float(longest)
+                            new_size = (max(1, int(w * scale)), max(1, int(h * scale)))
+                            pil_img = pil_img.resize(new_size, Image.Resampling.LANCZOS)
+
+                        img_buf = BytesIO()
+                        pil_img.save(img_buf, format='JPEG', quality=quality, optimize=True)
+                        jpeg_bytes = img_buf.getvalue()
+
+                    page.replace_image(xref, stream=jpeg_bytes)
+                    replaced_any = True
+                except Exception:
+                    continue
+
+        if not replaced_any:
+            return pdf_bytes
+        return _save_optimized_pdf(doc)
+    finally:
+        doc.close()
+
+
+def _rasterize_compress_pdf(pdf_bytes, dpi, quality, grayscale=False):
+    """Fallback: rasterize pages to readable JPEG PDF (never drops below readable DPI)."""
+    src = fitz.open(stream=pdf_bytes, filetype='pdf')
+    dst = fitz.open()
+    try:
+        zoom = dpi / 72.0
+        matrix = fitz.Matrix(zoom, zoom)
+        cs = fitz.csGRAY if grayscale else fitz.csRGB
+        for page in src:
+            rect = page.rect
+            pix = page.get_pixmap(matrix=matrix, colorspace=cs, alpha=False)
+            mode = 'L' if grayscale else 'RGB'
+            pil_img = Image.frombytes(mode, (pix.width, pix.height), pix.samples)
+            pix = None
+
+            with pil_img:
+                img_buf = BytesIO()
+                pil_img.save(img_buf, format='JPEG', quality=quality, optimize=True)
+                jpeg_bytes = img_buf.getvalue()
+
+            new_page = dst.new_page(width=rect.width, height=rect.height)
+            new_page.insert_image(rect, stream=jpeg_bytes)
+
+        out_buf = BytesIO()
+        dst.save(out_buf, garbage=4, deflate=True)
+        return out_buf.getvalue()
+    finally:
+        dst.close()
+        src.close()
+
+
+def compress_pdf_to_target(pdf_bytes, target_bytes, allow_aggressive=False):
+    """
+    Multi-pass compressor aiming for <= target_bytes while keeping text razor-sharp.
+    Never converts pure vector-text PDFs into blurry low-DPI JPEGs unless explicitly allowed.
+    """
+    best_bytes = pdf_bytes
+
+    # Pass 1: Analyze PDF + lossless optimization (subset fonts + strip metadata + deflate)
+    doc = fitz.open(stream=pdf_bytes, filetype='pdf')
+    try:
+        page_count = len(doc)
+        if page_count == 0:
+            raise ValueError('PDF has no pages.')
+        if page_count > MAX_PDF_PAGES:
+            raise ValueError(f'PDF exceeds maximum limit of {MAX_PDF_PAGES} pages.')
+
+        total_text_chars = 0
+        total_images = 0
+        for page in doc:
+            total_text_chars += len(page.get_text('text').strip())
+            total_images += len(page.get_images(full=False))
+
+        is_text_heavy = total_text_chars >= 200 and total_images <= page_count
+        lossless_bytes = _save_optimized_pdf(doc)
+    finally:
+        doc.close()
+
+    if len(lossless_bytes) < len(best_bytes):
+        best_bytes = lossless_bytes
+
+    if len(best_bytes) <= target_bytes:
+        return best_bytes, True, 'lossless', ''
+
+    # Pass 2: Progressive embedded image compression (keeps vector text 100% crisp!)
+    if total_images > 0:
+        image_profiles = [
+            (1800, 82),
+            (1500, 74),
+            (1300, 66),
+            (1100, 58),
+            (960, 50),
+            (840, 44),
+        ]
+        for max_dim, quality in image_profiles:
+            candidate = _recompress_pdf_images(pdf_bytes, max_dim=max_dim, quality=quality)
+            if len(candidate) < len(best_bytes):
+                best_bytes = candidate
+            if len(candidate) <= target_bytes:
+                return candidate, True, f'smart-image (q={quality})', ''
+
+    # Protect text-heavy PDFs from turning into blurry rasterized images
+    if is_text_heavy and not allow_aggressive:
+        return best_bytes, False, 'vector-preserved', 'text-preserved'
+
+    # Pass 3: Readable rasterization fallback (scanned/image-heavy PDFs, or opt-in aggressive mode)
+    if page_count <= 40:
+        raster_profiles = [
+            (150, 72, False),
+            (130, 62, False),
+            (115, 52, False),
+            (110, 48, True),
+            (96, 40, True),
+        ]
+        for dpi, quality, grayscale in raster_profiles:
+            candidate = _rasterize_compress_pdf(pdf_bytes, dpi=dpi, quality=quality, grayscale=grayscale)
+            if len(candidate) < len(best_bytes):
+                best_bytes = candidate
+            if len(candidate) <= target_bytes:
+                mode_label = 'gray' if grayscale else 'color'
+                return candidate, True, f'raster ({dpi}dpi, {mode_label})', ''
+
+    note = 'text-preserved' if is_text_heavy and not allow_aggressive else ''
+    return best_bytes, (len(best_bytes) <= target_bytes), 'best-effort', note
+
+
+@app.route('/api/compress-pdf', methods=['POST'])
+def api_compress_pdf():
+    file = request.files.get('pdf_file')
+    if not file or not file.filename:
+        return jsonify({'error': 'Please upload a PDF file.'}), 400
+    if not has_extension(file.filename, {'.pdf'}):
+        return jsonify({'error': 'Please upload a valid PDF file.'}), 400
+
+    try:
+        target_kb = int(request.form.get('target_kb', 200))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Target KB must be a valid whole number.'}), 400
+
+    if not (10 <= target_kb <= max_mb * 1024):
+        return jsonify({'error': f'Target size must be between 10 KB and {max_mb * 1024} KB.'}), 400
+
+    allow_aggressive = str(request.form.get('aggressive', '')).lower() in ('true', '1', 'on', 'yes')
+
+    pdf_bytes = file.read()
+    if not pdf_bytes:
+        return jsonify({'error': 'Uploaded file is empty.'}), 400
+
+    # Quick validity check before compression
+    test_doc = None
+    try:
+        test_doc = fitz.open(stream=pdf_bytes, filetype='pdf')
+        if test_doc.needs_pass:
+            return jsonify({'error': 'This PDF is password-protected. Please unlock it first using Unlock PDF.'}), 400
+    except Exception:
+        return jsonify({'error': 'Invalid or corrupted PDF file.'}), 400
+    finally:
+        if test_doc is not None:
+            test_doc.close()
+
+    try:
+        target_bytes = target_kb * 1024
+        compressed_bytes, target_met, method, note = compress_pdf_to_target(
+            pdf_bytes,
+            target_bytes,
+            allow_aggressive=allow_aggressive,
+        )
+        safe_name = safe_upload_name(file.filename, 'document.pdf')
+        stem = os.path.splitext(safe_name)[0]
+
+        response = send_file(
+            BytesIO(compressed_bytes),
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name=f"{stem}_compressed_{target_kb}kb.pdf",
+        )
+        response.headers['X-Original-Size'] = str(len(pdf_bytes))
+        response.headers['X-Compressed-Size'] = str(len(compressed_bytes))
+        response.headers['X-Target-KB'] = str(target_kb)
+        response.headers['X-Target-Met'] = 'true' if target_met else 'false'
+        response.headers['X-Compress-Method'] = method
+        response.headers['X-Compress-Note'] = note
+        return response
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except Exception as exc:
+        logger.exception("Compress PDF failed: %s", exc)
+        return jsonify({'error': 'Failed to compress PDF. Please try another file.'}), 500
+
+
+# ==========================================
+# ID CARD TO A4 PDF & E-SIGN PDF ENDPOINTS
+# ==========================================
+def _load_card_image(file_storage, rotate_deg=0, grayscale=False):
+    """Load an uploaded image or 1st page of a PDF into a clean RGB PIL Image."""
+    raw = file_storage.read()
+    if not raw:
+        raise ValueError('Uploaded file is empty.')
+
+    if has_extension(file_storage.filename, {'.pdf'}):
+        src = fitz.open(stream=raw, filetype='pdf')
+        try:
+            if src.needs_pass:
+                raise ValueError('Password-protected ID PDF must be unlocked first.')
+            if len(src) == 0:
+                raise ValueError('Uploaded PDF has no pages.')
+            pix = src[0].get_pixmap(matrix=fitz.Matrix(3, 3), alpha=False)
+            img = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
+            pix = None
+        finally:
+            src.close()
+    elif has_extension(file_storage.filename, ALLOWED_IMAGE_EXTS | {'.webp'}):
+        with Image.open(BytesIO(raw)) as opened:
+            opened = ImageOps.exif_transpose(opened)
+            if opened.mode in ('RGBA', 'LA') or (opened.mode == 'P' and 'transparency' in opened.info):
+                bg = Image.new('RGB', opened.size, (255, 255, 255))
+                rgba = opened.convert('RGBA')
+                bg.paste(rgba, mask=rgba.split()[3])
+                img = bg
+            else:
+                img = opened.convert('RGB')
+    else:
+        raise ValueError('Only JPG, PNG, TIFF, WEBP images or PDF files are supported.')
+
+    if rotate_deg in (90, 180, 270):
+        img = img.rotate(-rotate_deg, expand=True)
+
+    if grayscale:
+        img = img.convert('L').convert('RGB')
+
+    return img
+
+
+def _fit_rect_preserve_aspect(container_rect, img_w, img_h, pad=4.0):
+    """Fit an image centered inside container_rect while strictly preserving aspect ratio."""
+    cw = max(1.0, container_rect.width - 2 * pad)
+    ch = max(1.0, container_rect.height - 2 * pad)
+    scale = min(cw / float(img_w), ch / float(img_h))
+    rw = img_w * scale
+    rh = img_h * scale
+    x0 = container_rect.x0 + (container_rect.width - rw) / 2.0
+    y0 = container_rect.y0 + (container_rect.height - rh) / 2.0
+    return fitz.Rect(x0, y0, x0 + rw, y0 + rh)
+
+
+@app.route('/api/id-card-to-pdf', methods=['POST'])
+def api_id_card_to_pdf():
+    front_file = request.files.get('front_file')
+    back_file = request.files.get('back_file')
+
+    if not front_file or not front_file.filename:
+        return jsonify({'error': 'Please upload the front side of your ID card.'}), 400
+
+    layout = request.form.get('layout', 'vertical')
+    if layout not in ('vertical', 'horizontal'):
+        layout = 'vertical'
+
+    card_size = request.form.get('card_size', 'large')
+    if card_size not in ('standard', 'large', 'fit'):
+        card_size = 'large'
+
+    add_border = str(request.form.get('add_border', 'true')).lower() in ('true', '1', 'on', 'yes')
+    add_labels = str(request.form.get('add_labels', 'true')).lower() in ('true', '1', 'on', 'yes')
+    grayscale = str(request.form.get('grayscale', 'false')).lower() in ('true', '1', 'on', 'yes')
+    title = (request.form.get('title') or '').strip()[:80]
+
+    try:
+        front_rot = int(request.form.get('front_rotate', 0)) % 360
+        back_rot = int(request.form.get('back_rotate', 0)) % 360
+    except (TypeError, ValueError):
+        front_rot, back_rot = 0, 0
+
+    has_back = bool(back_file and back_file.filename)
+    front_img = None
+    back_img = None
+    doc = None
+    try:
+        front_img = _load_card_image(front_file, rotate_deg=front_rot, grayscale=grayscale)
+        if has_back:
+            back_img = _load_card_image(back_file, rotate_deg=back_rot, grayscale=grayscale)
+
+        # A4 portrait in points (1 mm = 2.83465 pt)
+        mm = 2.83465
+        page_w, page_h = 595.28, 841.89
+        doc = fitz.open()
+        page = doc.new_page(width=page_w, height=page_h)
+
+        top_y = 48.0
+        if title:
+            title_w = fitz.get_text_length(title, fontname='hebo', fontsize=15)
+            page.insert_text(
+                fitz.Point((page_w - title_w) / 2.0, 56),
+                title,
+                fontname='hebo',
+                fontsize=15,
+                color=(0.12, 0.16, 0.23),
+            )
+            top_y = 90.0
+
+        # Card slot dimensions (CR80 aspect ratio ~85.6 x 54 mm)
+        if layout == 'horizontal' and has_back:
+            if card_size == 'standard':
+                slot_w, slot_h = 85.6 * mm, 54.0 * mm
+            else:
+                slot_w = (page_w - 72.0 - 20.0) / 2.0
+                slot_h = slot_w * (54.0 / 85.6)
+                if card_size == 'fit':
+                    slot_h = min(slot_h * 1.15, 240.0)
+            gap = 20.0
+            total_w = slot_w * 2 + gap
+            start_x = (page_w - total_w) / 2.0
+            start_y = max(top_y + 20.0, (page_h - slot_h) / 2.0)
+            slots = [
+                (fitz.Rect(start_x, start_y, start_x + slot_w, start_y + slot_h), front_img, 'Front Side'),
+                (fitz.Rect(start_x + slot_w + gap, start_y, start_x + slot_w * 2 + gap, start_y + slot_h), back_img, 'Back Side'),
+            ]
+        else:
+            if card_size == 'standard':
+                slot_w, slot_h = 85.6 * mm, 54.0 * mm
+            elif card_size == 'large':
+                slot_w, slot_h = 128.0 * mm, 80.7 * mm
+            else:
+                slot_w = page_w - 96.0
+                slot_h = min(310.0, (page_h - top_y - 120.0) / (2.0 if has_back else 1.0))
+
+            gap = 46.0 if add_labels else 28.0
+            if has_back:
+                total_h = slot_h * 2 + gap
+                start_y = max(top_y + 22.0, (page_h - total_h) / 2.0)
+                x0 = (page_w - slot_w) / 2.0
+                slots = [
+                    (fitz.Rect(x0, start_y, x0 + slot_w, start_y + slot_h), front_img, 'Front Side'),
+                    (fitz.Rect(x0, start_y + slot_h + gap, x0 + slot_w, start_y + slot_h * 2 + gap), back_img, 'Back Side'),
+                ]
+            else:
+                x0 = (page_w - slot_w) / 2.0
+                start_y = max(top_y + 22.0, (page_h - slot_h) / 2.0)
+                slots = [(fitz.Rect(x0, start_y, x0 + slot_w, start_y + slot_h), front_img, 'Front Side')]
+
+        for rect, img, label in slots:
+            if add_labels:
+                lw = fitz.get_text_length(label, fontname='hebo', fontsize=9.5)
+                page.insert_text(
+                    fitz.Point(rect.x0 + (rect.width - lw) / 2.0, rect.y0 - 8),
+                    label,
+                    fontname='hebo',
+                    fontsize=9.5,
+                    color=(0.39, 0.45, 0.55),
+                )
+
+            if add_border:
+                page.draw_rect(
+                    rect,
+                    color=(0.58, 0.64, 0.72),
+                    width=0.9,
+                    dashes='[4 3] 0',
+                )
+
+            img_buf = BytesIO()
+            img.save(img_buf, format='JPEG', quality=92, optimize=True)
+            fit_rect = _fit_rect_preserve_aspect(rect, img.width, img.height, pad=6.0)
+            page.insert_image(fit_rect, stream=img_buf.getvalue())
+
+        out_buf = BytesIO()
+        doc.save(out_buf, garbage=4, deflate=True)
+        out_buf.seek(0)
+        return send_file(
+            out_buf,
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name='id_card_a4.pdf',
+        )
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except Exception as exc:
+        logger.exception("ID Card to PDF failed: %s", exc)
+        return jsonify({'error': 'Failed to generate ID card PDF.'}), 500
+    finally:
+        if front_img is not None:
+            front_img.close()
+        if back_img is not None:
+            back_img.close()
+        if doc is not None:
+            doc.close()
+
+
+@app.route('/api/sign-pdf', methods=['POST'])
+def api_sign_pdf():
+    file = request.files.get('pdf_file')
+    placements_raw = request.form.get('placements', '[]')
+    if not file or not file.filename:
+        return jsonify({'error': 'Please upload a PDF file.'}), 400
+    if not has_extension(file.filename, {'.pdf'}):
+        return jsonify({'error': 'Please upload a valid PDF file.'}), 400
+
+    try:
+        placements = json.loads(placements_raw)
+        if not isinstance(placements, list) or len(placements) == 0:
+            return jsonify({'error': 'Please place at least one signature on the PDF.'}), 400
+        if len(placements) > 100:
+            return jsonify({'error': 'Too many signature placements (max 100).'}), 400
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Invalid signature placement data.'}), 400
+
+    doc = None
+    try:
+        pdf_bytes = file.read()
+        doc = fitz.open(stream=pdf_bytes, filetype='pdf')
+        if doc.needs_pass:
+            return jsonify({'error': 'This PDF is password-protected. Please unlock it first using Unlock PDF.'}), 400
+        if len(doc) == 0:
+            return jsonify({'error': 'PDF has no pages.'}), 400
+
+        applied = 0
+        for item in placements:
+            if not isinstance(item, dict):
+                continue
+            try:
+                page_idx = int(item.get('page', 0))
+                x_ratio = float(item.get('x_ratio', 0.0))
+                y_ratio = float(item.get('y_ratio', 0.0))
+                w_ratio = float(item.get('w_ratio', 0.25))
+                h_ratio = float(item.get('h_ratio', 0.1))
+            except (TypeError, ValueError):
+                continue
+
+            if not (0 <= page_idx < len(doc)):
+                continue
+            if w_ratio <= 0 or h_ratio <= 0:
+                continue
+
+            data_url = str(item.get('image_data', ''))
+            if not data_url.startswith('data:image/png;base64,'):
+                continue
+            b64_part = data_url.split(',', 1)[1]
+            try:
+                sig_bytes = base64.b64decode(b64_part, validate=True)
+                with Image.open(BytesIO(sig_bytes)) as verify_img:
+                    verify_img.verify()
+            except Exception:
+                continue
+
+            page = doc[page_idx]
+            pw, ph = float(page.rect.width), float(page.rect.height)
+            x0 = max(0.0, min(pw - 5.0, x_ratio * pw))
+            y0 = max(0.0, min(ph - 5.0, y_ratio * ph))
+            rw = max(10.0, min(pw - x0, w_ratio * pw))
+            rh = max(10.0, min(ph - y0, h_ratio * ph))
+
+            sig_rect = fitz.Rect(x0, y0, x0 + rw, y0 + rh)
+            page.insert_image(sig_rect, stream=sig_bytes, keep_proportion=True, overlay=True)
+            applied += 1
+
+        if applied == 0:
+            return jsonify({'error': 'No valid signature placements could be applied.'}), 400
+
+        out_buf = BytesIO()
+        doc.save(out_buf, garbage=4, deflate=True)
+        out_buf.seek(0)
+        return send_file(
+            out_buf,
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name=f"Signed_{safe_upload_name(file.filename)}",
+        )
+    except Exception as exc:
+        logger.exception("Sign PDF failed: %s", exc)
+        return jsonify({'error': 'Failed to sign PDF.'}), 500
+    finally:
+        if doc is not None:
+            doc.close()
+
+
 @app.route('/merge', methods=['POST'])
 def merge_pdfs():
     try:
@@ -1512,7 +2079,7 @@ def upload_edit():
     return jsonify({'session_id': session_id, 'total_pages': total_pages})
 
 
-@app.route('/api/edit_session/<session_id>', methods=['DELETE'])
+@app.route('/api/edit_session/<session_id>', methods=['DELETE', 'POST'])
 def delete_edit_session(session_id):
     with EDIT_LOCK:
         entry = EDIT_SESSIONS.pop(session_id, None)
@@ -1529,6 +2096,56 @@ def get_pdf(session_id):
     return send_file(BytesIO(entry['bytes']), mimetype='application/pdf')
 
 
+def _detect_font_meta(raw_font_name, flags):
+    """Map an arbitrary PDF font name + flags to clean family group and bold/italic state."""
+    name = (raw_font_name or '').lower()
+    is_bold = bool(flags & 16) or any(k in name for k in ('bold', 'black', 'heavy', 'semibold', 'demi', 'medi'))
+    is_italic = bool(flags & 2) or any(k in name for k in ('italic', 'oblique', 'slanted'))
+
+    if any(k in name for k in ('cour', 'mono', 'consolas', 'menlo', 'typewriter', 'fixed')):
+        group = 'courier'
+    elif any(k in name for k in ('times', 'serif', 'georgia', 'garamond', 'cambria', 'palatino', 'minion', 'bodoni', 'tiro')):
+        group = 'times'
+    else:
+        group = 'helvetica'
+
+    return group, is_bold, is_italic
+
+
+def _pymupdf_base_font(font_group, is_bold, is_italic):
+    """Return exact PyMuPDF Base-14 font code matching family + bold + italic."""
+    table = {
+        'helvetica': {
+            (False, False): 'helv',
+            (True, False): 'hebo',
+            (False, True): 'heit',
+            (True, True): 'hebi',
+        },
+        'times': {
+            (False, False): 'tiro',
+            (True, False): 'tibo',
+            (False, True): 'tiit',
+            (True, True): 'tibi',
+        },
+        'courier': {
+            (False, False): 'cour',
+            (True, False): 'cobo',
+            (False, True): 'coit',
+            (True, True): 'cobi',
+        },
+    }
+    group = table.get((font_group or 'helvetica').lower(), table['helvetica'])
+    return group[(bool(is_bold), bool(is_italic))]
+
+
+def _int_color_to_hex(color_int):
+    try:
+        val = int(color_int) & 0xFFFFFF
+        return f"#{val:06x}"
+    except (TypeError, ValueError):
+        return '#000000'
+
+
 @app.route('/api/page_data/<session_id>/<int:page_num>')
 def get_page_data(session_id, page_num):
     entry = get_edit_session(session_id)
@@ -1541,31 +2158,43 @@ def get_page_data(session_id, page_num):
             return jsonify({'error': 'Invalid page number'}), 400
 
         page = doc[page_num]
-        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
+        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
         img_base64 = base64.b64encode(pix.tobytes('png')).decode('utf-8')
         dict_data = page.get_text('dict')
         orig_rect = page.rect
+        pix = None
 
     text_blocks = []
-    for block in dict_data.get('blocks', []):
-        if block.get('type') == 0:
-            for line in block.get('lines', []):
-                for span in line.get('spans', []):
-                    if span.get('text', '').strip():
-                        text_blocks.append({
-                            'id': str(uuid.uuid4()),
-                            'text': span['text'],
-                            'bbox': span['bbox'],
-                            'font': span['font'],
-                            'size': span['size'],
-                            'color': span['color'],
-                            'flags': span['flags'],
-                        })
+    for bi, block in enumerate(dict_data.get('blocks', [])):
+        if block.get('type') != 0:
+            continue
+        for li, line in enumerate(block.get('lines', [])):
+            for si, span in enumerate(line.get('spans', [])):
+                raw_text = span.get('text', '')
+                if not raw_text or not raw_text.strip():
+                    continue
+                font_name = span.get('font', 'Helvetica')
+                flags = int(span.get('flags', 0))
+                font_group, is_bold, is_italic = _detect_font_meta(font_name, flags)
+                origin = span.get('origin', [span['bbox'][0], span['bbox'][3]])
+                text_blocks.append({
+                    'id': f'p{page_num}_b{bi}_l{li}_s{si}',
+                    'text': raw_text,
+                    'bbox': [round(float(v), 2) for v in span['bbox']],
+                    'origin': [round(float(origin[0]), 2), round(float(origin[1]), 2)],
+                    'font': font_name,
+                    'fontGroup': font_group,
+                    'bold': is_bold,
+                    'italic': is_italic,
+                    'size': round(float(span.get('size', 12.0)), 2),
+                    'color': _int_color_to_hex(span.get('color', 0)),
+                    'flags': flags,
+                })
 
     return jsonify({
         'image': f"data:image/png;base64,{img_base64}",
-        'width': orig_rect.width,
-        'height': orig_rect.height,
+        'width': round(float(orig_rect.width), 2),
+        'height': round(float(orig_rect.height), 2),
         'blocks': text_blocks,
     })
 
@@ -1640,6 +2269,43 @@ def delete_page():
     return jsonify({'success': True, 'total_pages': total_pages})
 
 
+def _wrap_text_to_width(text, fontname, fontsize, max_width):
+    """Wrap text (preserving explicit newlines) so no line exceeds max_width in PDF points."""
+    if not max_width or max_width <= fontsize:
+        return text.splitlines() or ['']
+
+    wrapped = []
+    for paragraph in text.splitlines():
+        if not paragraph:
+            wrapped.append('')
+            continue
+        words = paragraph.split(' ')
+        current = ''
+        for word in words:
+            candidate = f"{current} {word}" if current else word
+            if fitz.get_text_length(candidate, fontname=fontname, fontsize=fontsize) <= max_width:
+                current = candidate
+            else:
+                if current:
+                    wrapped.append(current)
+                    current = ''
+                # Handle a single very long word that itself exceeds max_width
+                if fitz.get_text_length(word, fontname=fontname, fontsize=fontsize) <= max_width:
+                    current = word
+                else:
+                    chunk = ''
+                    for ch in word:
+                        test_chunk = chunk + ch
+                        if chunk and fitz.get_text_length(test_chunk, fontname=fontname, fontsize=fontsize) > max_width:
+                            wrapped.append(chunk)
+                            chunk = ch
+                        else:
+                            chunk = test_chunk
+                    current = chunk
+        wrapped.append(current)
+    return wrapped
+
+
 @app.route('/api/save_edit', methods=['POST'])
 def save_edit():
     data = request.get_json(silent=True) or {}
@@ -1664,45 +2330,122 @@ def save_edit():
             return jsonify({'error': 'Invalid page number'}), 400
 
         page = doc[page_num]
+
+        # 1. Remove ONLY the targeted text glyphs while preserving ALL background colors,
+        #    borders, lines, tables, and images (zero ugly white boxes!)
+        has_redactions = False
         for del_bbox in deleted_blocks:
             if isinstance(del_bbox, (list, tuple)) and len(del_bbox) == 4:
                 try:
-                    rect = fitz.Rect([float(v) for v in del_bbox])
-                    page.add_redact_annot(rect, fill=(1, 1, 1))
+                    x0, y0, x1, y1 = [float(v) for v in del_bbox]
+                    rect = fitz.Rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5)
+                    if not rect.is_empty and rect.is_valid:
+                        page.add_redact_annot(rect, fill=False)
+                        has_redactions = True
                 except (TypeError, ValueError):
                     continue
-        page.apply_redactions()
 
+        if has_redactions:
+            page.apply_redactions(
+                images=fitz.PDF_REDACT_IMAGE_NONE,
+                graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+            )
+
+        # 2. Insert replacement / new text with exact font group, weight, italic, size, color & baseline
         for edit in edits:
             if not isinstance(edit, dict):
                 continue
+            raw_text = str(edit.get('text', ''))
+            if not raw_text:
+                continue
+
             bbox = edit.get('new_bbox')
             if not (isinstance(bbox, (list, tuple)) and len(bbox) == 4):
                 continue
 
-            raw_font = str(edit.get('fontFamily') or edit.get('fontFamilly') or 'helv').lower()
-            font_css = FONT_FAMILY_MAP.get(raw_font, FONT_FAMILY_MAP['helv'])
-
             try:
-                fontsize = max(6.0, min(144.0, float(edit.get('fontSize', 12))))
                 b_vals = [float(v) for v in bbox]
+                fontsize = max(4.0, min(144.0, float(edit.get('fontSize', 12))))
             except (TypeError, ValueError):
                 continue
+
+            raw_font = str(edit.get('fontFamily') or edit.get('fontGroup') or edit.get('fontFamilly') or 'helvetica').lower()
+            is_bold = bool(edit.get('bold', False))
+            is_italic = bool(edit.get('italic', False))
+            is_underline = bool(edit.get('underline', False))
+
+            if 'times' in raw_font or 'serif' in raw_font or raw_font in ('tiro', 'tibo', 'tiit', 'tibi'):
+                font_group = 'times'
+            elif 'cour' in raw_font or 'mono' in raw_font or raw_font in ('cobo', 'coit', 'cobi'):
+                font_group = 'courier'
+            else:
+                font_group = 'helvetica'
+
+            pymupdf_font = _pymupdf_base_font(font_group, is_bold, is_italic)
 
             color_hex = str(edit.get('color', '#000000')).lstrip('#')
             if not HEX_COLOR_RE.match(color_hex):
                 color_hex = '000000'
+            color_tuple = (
+                int(color_hex[0:2], 16) / 255.0,
+                int(color_hex[2:4], 16) / 255.0,
+                int(color_hex[4:6], 16) / 255.0,
+            )
 
-            safe_html_inner = sanitize_inline_html(edit.get('html'), edit.get('text', ''))
-            css = f"div {{ font-family: {font_css}; font-size: {fontsize}px; color: #{color_hex}; }}"
-            html = f"<div>{safe_html_inner}</div>"
+            # Use exact original baseline origin when available, otherwise compute from bbox
+            origin = edit.get('origin')
+            if isinstance(origin, (list, tuple)) and len(origin) == 2:
+                try:
+                    start_x = float(origin[0])
+                    start_y = float(origin[1])
+                except (TypeError, ValueError):
+                    start_x = b_vals[0]
+                    start_y = b_vals[1] + fontsize * 0.85
+            else:
+                start_x = b_vals[0]
+                start_y = b_vals[1] + fontsize * 0.85
 
+            line_height = fontsize * 1.2
+            page_w = float(page.rect.width)
+            right_margin = 24.0
+            available_w = max(40.0, page_w - start_x - right_margin)
+            raw_max_w = edit.get('maxWidth')
+            if raw_max_w is not None:
+                try:
+                    max_w = max(40.0, min(available_w, float(raw_max_w)))
+                except (TypeError, ValueError):
+                    max_w = available_w
+            else:
+                max_w = available_w
+
+            wrapped_lines = _wrap_text_to_width(raw_text, pymupdf_font, fontsize, max_w)
             try:
-                y_offset = fontsize * 0.2
-                rect = fitz.Rect(b_vals[0], b_vals[1], b_vals[2] + 200, b_vals[3] + y_offset + 50)
-                page.insert_htmlbox(rect, html, css=css)
+                for line_idx, line_str in enumerate(wrapped_lines):
+                    y_pos = start_y + (line_idx * line_height)
+                    pt = fitz.Point(start_x, y_pos)
+                    page.insert_text(
+                        pt,
+                        line_str,
+                        fontname=pymupdf_font,
+                        fontsize=fontsize,
+                        color=color_tuple,
+                    )
+                    if is_underline and line_str.strip():
+                        text_w = fitz.get_text_length(line_str, fontname=pymupdf_font, fontsize=fontsize)
+                        ul_y = y_pos + max(1.0, fontsize * 0.1)
+                        page.draw_line(
+                            fitz.Point(start_x, ul_y),
+                            fitz.Point(start_x + text_w, ul_y),
+                            color=color_tuple,
+                            width=max(0.5, fontsize * 0.06),
+                        )
             except Exception as exc:
                 logger.warning("Error inserting edited text: %s", exc)
+
+        # Keep raw bytes synchronized with modified doc
+        out_pdf = BytesIO()
+        doc.save(out_pdf, garbage=4, deflate=True)
+        entry['bytes'] = out_pdf.getvalue()
 
     return jsonify({'success': True})
 

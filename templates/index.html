@@ -12,17 +12,17 @@
     </p>
 
     <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-        <a href="/merge"
+        <a href="/compress-pdf"
             class="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
-            <i class="fa-solid fa-code-merge"></i> Merge PDF
+            <i class="fa-solid fa-file-zipper"></i> Compress PDF (Exact KB)
+        </a>
+        <a href="/merge"
+            class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-indigo-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
+            <i class="fa-solid fa-code-merge text-indigo-500"></i> Merge PDF
         </a>
         <a href="/split"
-            class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-indigo-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
-            <i class="fa-solid fa-scissors text-indigo-500"></i> Split PDF
-        </a>
-        <a href="/pdf-to-word"
-            class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-blue-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
-            <i class="fa-solid fa-file-word text-blue-500"></i> PDF to Word
+            class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-violet-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
+            <i class="fa-solid fa-scissors text-violet-500"></i> Split PDF
         </a>
     </div>
 </section>
@@ -31,6 +31,42 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
         <!-- Core Tools -->
+        <a href="/compress-pdf"
+            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(16,185,129,0.18)] hover:border-emerald-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
+            <span class="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">Popular</span>
+            <div
+                class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-300">
+                <i class="fa-solid fa-file-zipper"></i>
+            </div>
+            <h3 class="text-lg font-bold font-heading text-slate-800 mb-2 group-hover:text-emerald-600 transition-colors">
+                Compress PDF</h3>
+            <p class="text-sm text-slate-500 font-medium leading-relaxed">Shrink PDFs to exact 50KB, 100KB, 200KB, 500KB or custom KB.</p>
+        </a>
+
+        <a href="/id-card-to-pdf"
+            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(249,115,22,0.18)] hover:border-orange-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
+            <span class="absolute top-3 right-3 bg-orange-500 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">New</span>
+            <div
+                class="w-16 h-16 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300">
+                <i class="fa-solid fa-id-card"></i>
+            </div>
+            <h3 class="text-lg font-bold font-heading text-slate-800 mb-2 group-hover:text-orange-600 transition-colors">
+                ID Card to A4</h3>
+            <p class="text-sm text-slate-500 font-medium leading-relaxed">Front + Back Aadhaar, PAN or ID card on a single print-ready A4 PDF.</p>
+        </a>
+
+        <a href="/sign-pdf"
+            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(139,92,246,0.18)] hover:border-violet-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
+            <span class="absolute top-3 right-3 bg-violet-500 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">New</span>
+            <div
+                class="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-violet-500 group-hover:text-white transition-colors duration-300">
+                <i class="fa-solid fa-file-signature"></i>
+            </div>
+            <h3 class="text-lg font-bold font-heading text-slate-800 mb-2 group-hover:text-violet-600 transition-colors">
+                Sign PDF (e-Sign)</h3>
+            <p class="text-sm text-slate-500 font-medium leading-relaxed">Draw, type, or upload a signature and sign PDFs watermark-free.</p>
+        </a>
+
         <a href="/merge"
             class="group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(79,70,229,0.15)] hover:border-indigo-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
             <div
@@ -57,27 +93,18 @@
         </a>
 
         <!-- Editing -->
-        <a href="javascript:void(0)" onclick="return false"
-            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(20,184,166,0.15)] hover:border-teal-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center cursor-not-allowed opacity-90">
-
-            <!-- Available Soon Badge -->
-            <span
-                class="absolute top-3 right-3 bg-yellow-400 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-                Available Soon
-            </span>
-
-            <!-- Icon Box -->
+        <a href="/edit"
+            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(20,184,166,0.18)] hover:border-teal-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
+            <span class="absolute top-3 right-3 bg-teal-500 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">New</span>
             <div
-                class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-100 text-teal-500 flex items-center justify-center text-2xl mb-5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-md">
-                <i class="fa-solid fa-pen-to-square transition-transform duration-300 group-hover:rotate-6"></i>
+                class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-teal-500 group-hover:text-white transition-colors duration-300">
+                <i class="fa-solid fa-pen-to-square"></i>
             </div>
-
             <h3 class="text-lg font-bold font-heading text-slate-800 mb-2 group-hover:text-teal-600 transition-colors">
                 Edit PDF
             </h3>
-
             <p class="text-sm text-slate-500 font-medium leading-relaxed">
-                Add text, edit existing words, and change formatting.
+                Edit text, add new words, change style, and preserve original PDF design.
             </p>
         </a>
 

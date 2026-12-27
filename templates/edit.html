@@ -1,209 +1,204 @@
 {% extends 'base.html' %}
-{% block title %}Edit PDF - Canva Style{% endblock %}
 
 {% block extra_head %}
 <style>
-/* Canva-like Application Layout */
-body {
-    background: #f0f2f5;
-    overflow: hidden; /* App feels planted */
-}
-
-.main-content {
-    padding: 0;
-}
-
-.editor-navbar {
-    background: white;
-    height: 60px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-}
-
-.editor-workspace {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 120px); /* Account for top nav and footer roughly */
-    position: relative;
-    background: #f0f2f5;
-}
-
-.canvas-viewport {
-    flex: 1;
-    overflow: auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px;
-}
-
-#canvas-container {
-    position: relative;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.1);
-    background: white;
-    transition: width 0.2s, height 0.2s;
-    /* Dimensions will be set via JS inline based on PDF page */
-}
-
-/* Optional scale zoom utility */
-.zoom-controls {
-    display: flex;
-    align-items: center;
-    background: white;
-    border-radius: 8px;
-    padding: 5px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.zoom-controls button {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-size: 1.1rem;
-    color: var(--text);
-    padding: 5px 10px;
-}
-
-.floating-toolbar {
-    position: absolute;
-    top: -50px;
-    left: 0;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    z-index: 1000;
-    transition: opacity 0.2s;
-    opacity: 0;
-    pointer-events: none;
-    border: 1px solid var(--border);
-}
-
-.floating-toolbar.active {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.page-navigator {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    border-radius: 20px;
-    padding: 8px 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    border: 1px solid var(--border);
-}
-
-/* Overriding textLayer spans to be visible/editable naturally */
-#text-layer span {
-    position: absolute;
-    white-space: pre-wrap;
-    cursor: text;
-    transform-origin: 0% 0%;
-    /* They naturally pull the pdf colors, but we will force custom text 
-       to be easily selectable */
-    min-width: 10px;
-    min-height: 1em;
-}
-
-#text-layer span.draggable-handle {
-    cursor: grab;
-}
-
-#text-layer span.draggable-handle:active {
-    cursor: grabbing;
-}
+    .pdf-text-box {
+        position: absolute;
+        box-sizing: border-box;
+        cursor: text;
+        line-height: 1.2;
+        white-space: pre;
+        outline: none;
+        border: 1px solid transparent;
+        border-radius: 2px;
+        transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .pdf-text-box:hover {
+        border-color: rgba(79, 70, 229, 0.45);
+        background-color: rgba(79, 70, 229, 0.05);
+    }
+    .pdf-text-box.is-selected {
+        border: 1.5px dashed #4f46e5;
+        z-index: 40;
+    }
+    .pdf-text-box.is-modified {
+        background-color: rgba(255, 255, 255, 0.94);
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+    .pdf-text-box.is-new {
+        background-color: rgba(255, 255, 255, 0.9);
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        min-width: 24px;
+        padding: 0 2px;
+    }
+    .pdf-text-box.is-deleted {
+        display: none;
+    }
+    .drag-pill {
+        position: absolute;
+        top: -19px;
+        left: -2px;
+        background: #4f46e5;
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 1px 5px;
+        border-radius: 4px 4px 0 0;
+        cursor: move;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        z-index: 50;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+    .pdf-editable-content {
+        display: inline-block;
+        outline: none;
+        min-width: 12px;
+    }
+    .pdf-text-box.is-modified .pdf-editable-content,
+    .pdf-text-box.is-new .pdf-editable-content {
+        display: block;
+        width: 100%;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="editor-navbar">
-    <div class="d-flex align-items-center gap-3">
-        <h4 class="m-0 text-gradient"><i class="fa-solid fa-wand-magic-sparkles"></i> PDF Editor</h4>
-        <span id="active-filename" class="text-muted small">No file opened</span>
-    </div>
-    
-    <div class="d-flex align-items-center gap-3">
-        <label class="btn btn-outline-primary btn-sm m-0" style="cursor:pointer;" title="Upload PDF">
-            <i class="fa-solid fa-folder-open"></i> Open PDF
-            <input type="file" id="edit-pdf-input" accept="application/pdf" class="hidden">
-        </label>
-        
-        <button id="add-text-btn" class="btn btn-primary btn-sm" disabled>
-            <i class="fa-solid fa-t"></i> Add Text
-        </button>
-        
-        <button id="save-pdf-btn" class="btn btn-success btn-sm" disabled>
-            <span class="btn-text"><i class="fa-solid fa-download"></i> Export PDF</span>
-            <svg class="spinner hidden" viewBox="0 0 50 50" style="width:16px;height:16px;vertical-align:middle;margin-left:5px;"><circle cx="25" cy="25" r="20" fill="none" stroke-width="5" stroke="#fff"></circle></svg>
-        </button>
+<!-- Hero Header (shown before opening a file) -->
+<div id="edit-hero" class="text-center mb-8 px-4">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-bold uppercase tracking-wider mb-3 border border-teal-100">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Design-Preserving Editor
+    </span>
+    <h1 class="text-4xl md:text-5xl font-extrabold font-heading text-slate-800 mb-4 text-gradient">Edit PDF Online</h1>
+    <p class="text-[17px] text-slate-500 max-w-2xl mx-auto">Click any text to edit, move, restyle, or delete it directly on the page. Original page size, fonts, backgrounds, borders, and images stay preserved.</p>
+</div>
+
+<!-- Upload Zone (shown before opening a file) -->
+<div id="edit-upload-wrapper" class="max-w-[800px] w-full mx-auto px-4">
+    <div id="edit-upload-zone" class="relative group cursor-pointer w-full bg-white border-2 border-dashed border-teal-300 hover:border-teal-500 hover:bg-teal-50/40 rounded-2xl p-12 text-center transition-all duration-300">
+        <div class="w-20 h-20 mx-auto bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm group-hover:scale-110 transition-transform duration-300">
+            <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <h3 class="text-2xl font-bold font-heading text-slate-800 mb-2">Choose PDF to Edit</h3>
+        <p class="text-slate-500 font-medium">or drag and drop PDF here (up to {{ max_upload_mb }} MB)</p>
+        <input type="file" id="edit-pdf-input" accept="application/pdf,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
     </div>
 </div>
 
-<div class="editor-workspace">
-    <!-- Center Screen App Area -->
-    <div class="canvas-viewport" id="canvas-scroll-area">
-        <div id="canvas-container">
-            <!-- Ghostly Toolbar attached to selected text -->
-            <div id="floating-toolbar" class="floating-toolbar">
-                <select id="font-family" class="form-select form-select-sm" style="width: auto; height: 32px; font-size: 0.85rem;">
-                    <option value="helvetica" selected>Helvetica</option>
-                    <option value="times">Times</option>
-                    <option value="courier">Courier</option>
-                </select>
-                <input type="number" id="font-size" class="form-control form-control-sm" value="12" style="width: 60px; height: 32px;">
-                <input type="color" id="text-color" class="form-control form-control-color p-0" value="#000000" style="width: 32px; height: 32px; border:none;">
-                
-                <div class="btn-group">
-                    <button type="button" id="btn-bold" class="btn btn-outline-secondary btn-sm" title="Bold"><b>B</b></button>
-                    <button type="button" id="btn-italic" class="btn btn-outline-secondary btn-sm" title="Italic"><i>I</i></button>
-                    <button type="button" id="btn-underline" class="btn btn-outline-secondary btn-sm" title="Underline"><u>U</u></button>
-                </div>
-                
-                <button type="button" id="delete-text-btn" class="btn btn-outline-danger btn-sm" title="Delete Block">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
+<!-- Active Editor Workspace -->
+<div id="editor-workspace" class="hidden max-w-[1300px] w-full mx-auto px-3 sm:px-4">
+    <!-- Top Action Bar -->
+    <div class="bg-white rounded-t-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-file-pdf"></i>
             </div>
-            
-            <canvas id="pdf-canvas"></canvas>
-            <!-- Important: --scale-factor handles font size multiplication -->
-            <div id="text-layer" class="textLayer" style="position: absolute; top:0; left:0; right:0; bottom:0; overflow: visible; --scale-factor: 1;"></div>
+            <div class="min-w-0">
+                <p id="active-filename" class="font-bold text-slate-800 text-sm truncate max-w-[200px] sm:max-w-[320px]">document.pdf</p>
+                <p id="active-page-dims" class="text-[11px] font-medium text-slate-400">Loading...</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="open-new-pdf-btn" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-folder-open"></i> Open New
+            </button>
+            <button type="button" id="add-text-btn" class="px-3.5 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-primary text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-t"></i> Add Text
+            </button>
+            <button type="button" id="undo-btn" disabled class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left"></i> Undo
+            </button>
+            <button type="button" id="save-pdf-btn" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-2">
+                <span class="btn-text"><i class="fa-solid fa-download mr-1"></i> Export PDF</span>
+                <svg class="spinner hidden w-4 h-4" viewBox="0 0 50 50">
+                    <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5" stroke="#fff"></circle>
+                </svg>
+            </button>
         </div>
     </div>
-    
-    <!-- Floating Navigator -->
-    <div class="page-navigator" id="page-navigator" style="opacity: 0.5; pointer-events: none;">
-        <button id="zoom-out-btn" class="btn btn-sm btn-link text-dark text-decoration-none"><i class="fa-solid fa-minus"></i></button>
-        <span id="zoom-level" class="fw-bold" style="font-size: 0.9rem; width: 45px; text-align:center;">100%</span>
-        <button id="zoom-in-btn" class="btn btn-sm btn-link text-dark text-decoration-none"><i class="fa-solid fa-plus"></i></button>
-        
-        <div style="width: 1px; height: 20px; background: var(--border); margin: 0 5px;"></div>
-        
-        <button id="prev-page-btn" class="btn btn-sm btn-light rounded-circle" style="width:30px;height:30px;padding:0;"><i class="fa-solid fa-chevron-left"></i></button>
-        <span id="page-indicator" class="fw-medium" style="font-size: 0.9rem; min-width: 80px; text-align: center;">Page 0 of 0</span>
-        <button id="next-page-btn" class="btn btn-sm btn-light rounded-circle" style="width:30px;height:30px;padding:0;"><i class="fa-solid fa-chevron-right"></i></button>
-        
-        <div style="width: 1px; height: 20px; background: var(--border); margin: 0 5px;"></div>
-        
-        <button id="delete-page-btn" class="btn btn-sm btn-outline-danger" title="Delete Current Page"><i class="fa-solid fa-trash"></i> Delete Page</button>
+
+    <!-- Formatting Toolbar -->
+    <div class="bg-slate-50 border-x border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div id="style-toolbar" class="flex flex-wrap items-center gap-2 opacity-50 pointer-events-none transition-opacity">
+            <select id="font-family" aria-label="Font Family" class="h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 outline-none focus:border-primary">
+                <option value="helvetica">Helvetica / Sans</option>
+                <option value="times">Times / Serif</option>
+                <option value="courier">Courier / Mono</option>
+            </select>
+
+            <div class="flex items-center border border-slate-300 bg-white rounded-lg overflow-hidden h-9">
+                <input type="number" id="font-size" min="4" max="144" step="0.5" value="12" aria-label="Font Size" class="w-16 px-2 text-sm font-semibold text-slate-700 text-center outline-none">
+                <span class="pr-2 text-[11px] font-bold text-slate-400">pt</span>
+            </div>
+
+            <input type="color" id="text-color" value="#000000" title="Text Color" aria-label="Text Color" class="w-9 h-9 p-0.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+
+            <div class="flex items-center gap-1 ml-1">
+                <button type="button" id="btn-bold" title="Bold" class="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 font-bold text-sm transition-colors">B</button>
+                <button type="button" id="btn-italic" title="Italic" class="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 italic font-serif text-sm transition-colors">I</button>
+                <button type="button" id="btn-underline" title="Underline" class="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 underline text-sm transition-colors">U</button>
+            </div>
+
+            <button type="button" id="delete-text-btn" title="Delete Selected Text" class="h-9 px-3 ml-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-trash"></i> Delete
+            </button>
+        </div>
+
+        <p id="selection-info" class="text-xs font-medium text-slate-500">
+            <i class="fa-solid fa-circle-info text-primary mr-1"></i> Click any text on the page to edit it in place.
+        </p>
     </div>
+
+    <!-- Canvas Viewport -->
+    <div id="canvas-scroll-area" class="bg-slate-200/80 border-x border-slate-200 overflow-auto p-4 sm:p-8 flex justify-center items-start" style="min-height: 520px; max-height: 75vh;">
+        <div id="canvas-container" class="relative bg-white shadow-xl shrink-0">
+            <img id="pdf-page-img" src="" alt="PDF Page" draggable="false" class="block w-full h-full select-none pointer-events-none">
+            <div id="text-layer" class="absolute inset-0 overflow-visible"></div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigator Bar -->
+    <div class="bg-white rounded-b-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+            <button type="button" id="zoom-out-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-minus text-xs"></i></button>
+            <span id="zoom-level" class="text-sm font-bold text-slate-700 w-12 text-center">100%</span>
+            <button type="button" id="zoom-in-btn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-plus text-xs"></i></button>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button type="button" id="prev-page-btn" disabled class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+            <span id="page-indicator" class="text-sm font-bold text-slate-700 min-w-[96px] text-center">Page 0 of 0</span>
+            <button type="button" id="next-page-btn" disabled class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="edits-count-badge" class="hidden px-2.5 py-1 rounded-full bg-indigo-50 text-primary text-xs font-bold">0 edits</span>
+            <button type="button" id="delete-page-btn" class="px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-trash-can"></i> Delete Page
+            </button>
+        </div>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 mt-3">
+        <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
+        Only modified text blocks are replaced on export — untouched text, fonts, colors, images, and page dimensions remain 100% original.
+    </p>
 </div>
 
+<!-- SEO Guide & FAQs (hidden once actively editing to keep workspace clean) -->
+<div id="edit-seo-wrapper">
+    {% include 'partials/tool_seo_section.html' %}
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
 {% endblock %}

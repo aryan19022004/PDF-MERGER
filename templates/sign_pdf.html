@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+</script>
+<style>
+    .sig-overlay {
+        position: absolute;
+        cursor: move;
+        border: 1.5px dashed #4f46e5;
+        background: rgba(79, 70, 229, 0.06);
+        border-radius: 4px;
+        user-select: none;
+        touch-action: none;
+    }
+    .sig-overlay img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        pointer-events: none;
+        display: block;
+    }
+    .sig-resize {
+        position: absolute;
+        right: -6px;
+        bottom: -6px;
+        width: 14px;
+        height: 14px;
+        background: #4f46e5;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        cursor: nwse-resize;
+    }
+    .sig-remove {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 20px;
+        height: 20px;
+        background: #ef4444;
+        color: #fff;
+        border-radius: 50%;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="sign-hero" class="text-center mb-8 px-4">
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 text-violet-700 text-xs font-bold uppercase tracking-wider mb-3 border border-violet-100">
+        <i class="fa-solid fa-signature"></i> Draw • Type • Upload
+    </span>
+    <h1 class="text-4xl md:text-5xl font-extrabold font-heading text-slate-800 mb-4 text-gradient">Sign PDF Online (e-Sign)</h1>
+    <p class="text-[17px] text-slate-500 max-w-2xl mx-auto">Draw, type, or upload your signature (with automatic white-background removal), drag it anywhere on your PDF, and download watermark-free.</p>
+</div>
+
+<!-- Upload Zone -->
+<div id="sign-upload-wrapper" class="max-w-[800px] w-full mx-auto px-4">
+    <div id="sign-upload-zone" class="relative group cursor-pointer w-full bg-white border-2 border-dashed border-violet-300 hover:border-violet-500 hover:bg-violet-50/40 rounded-2xl p-12 text-center transition-all duration-300">
+        <div class="w-20 h-20 mx-auto bg-violet-50 text-violet-600 rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm group-hover:scale-110 transition-transform duration-300">
+            <i class="fa-solid fa-file-signature"></i>
+        </div>
+        <h3 class="text-2xl font-bold font-heading text-slate-800 mb-2">Choose PDF to Sign</h3>
+        <p class="text-slate-500 font-medium">or drop PDF here (up to {{ max_upload_mb }} MB)</p>
+        <input type="file" id="sign-pdf-input" accept="application/pdf,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+    </div>
+</div>
+
+<!-- Active Signing Workspace -->
+<div id="sign-workspace" class="hidden max-w-6xl w-full mx-auto px-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Signature Creator Panel -->
+        <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-100 shadow-sm p-5 space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="font-bold text-slate-800 text-lg">Create Signature</h2>
+                <button type="button" id="sign-change-pdf-btn" class="text-xs font-semibold text-primary hover:underline">Change PDF</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button type="button" data-tab="draw" class="sig-tab py-2 rounded-lg bg-white text-primary shadow-sm">Draw</button>
+                <button type="button" data-tab="type" class="sig-tab py-2 rounded-lg text-slate-600">Type</button>
+                <button type="button" data-tab="upload" class="sig-tab py-2 rounded-lg text-slate-600">Upload</button>
+            </div>
+
+            <!-- Draw Tab -->
+            <div id="tab-draw" class="space-y-3">
+                <canvas id="sig-draw-canvas" width="360" height="140" class="w-full h-[140px] bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl cursor-crosshair touch-none"></canvas>
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-color="#111827" class="ink-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-primary" title="Black"></button>
+                        <button type="button" data-color="#1e3a8a" class="ink-btn w-6 h-6 rounded-full bg-blue-900" title="Dark Blue"></button>
+                        <button type="button" data-color="#2563eb" class="ink-btn w-6 h-6 rounded-full bg-blue-600" title="Royal Blue"></button>
+                    </div>
+                    <button type="button" id="clear-draw-btn" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Clear</button>
+                </div>
+            </div>
+
+            <!-- Type Tab -->
+            <div id="tab-type" class="hidden space-y-3">
+                <input type="text" id="sig-type-input" placeholder="Type your full name" maxlength="40" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium outline-none focus:border-primary">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500">Ink:</span>
+                    <button type="button" data-type-color="#111827" class="type-ink-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-primary"></button>
+                    <button type="button" data-type-color="#1e3a8a" class="type-ink-btn w-6 h-6 rounded-full bg-blue-900"></button>
+                    <button type="button" data-type-color="#2563eb" class="type-ink-btn w-6 h-6 rounded-full bg-blue-600"></button>
+                </div>
+                <canvas id="sig-type-canvas" width="360" height="120" class="w-full h-[110px] bg-slate-50 border border-slate-200 rounded-xl"></canvas>
+            </div>
+
+            <!-- Upload Tab -->
+            <div id="tab-upload" class="hidden space-y-3">
+                <label class="block cursor-pointer border-2 border-dashed border-slate-300 hover:border-primary rounded-xl p-5 text-center bg-slate-50 transition-colors">
+                    <i class="fa-solid fa-image text-2xl text-slate-400 mb-1"></i>
+                    <p class="text-xs font-semibold text-slate-600">Upload PNG or JPG signature</p>
+                    <input type="file" id="sig-upload-input" accept="image/png,image/jpeg,image/webp" class="hidden">
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                    <input type="checkbox" id="remove-white-bg" checked class="w-4 h-4 accent-primary rounded">
+                    <span>Auto-remove white paper background</span>
+                </label>
+                <div id="sig-upload-preview-wrap" class="hidden bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-center">
+                    <img id="sig-upload-preview" src="" alt="Uploaded Signature" class="max-h-[90px] object-contain">
+                </div>
+            </div>
+
+            <!-- Place & Date Actions -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                <button type="button" id="place-sig-btn" class="w-full px-4 py-3 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-stamp"></i> Place Signature on Page
+                </button>
+                <button type="button" id="place-date-btn" class="w-full px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 text-xs">
+                    <i class="fa-regular fa-calendar"></i> Stamp Today's Date
+                </button>
+            </div>
+
+            <button type="button" id="download-signed-btn" class="w-full px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 text-base">
+                <span class="btn-text"><i class="fa-solid fa-download mr-1"></i> Sign &amp; Download PDF</span>
+                <svg class="spinner hidden w-4 h-4" viewBox="0 0 50 50">
+                    <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5" stroke="#fff"></circle>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Right: PDF Page Preview & Drag-Drop Signature Canvas -->
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+                <span id="sign-file-name" class="text-sm font-bold text-slate-700 truncate max-w-[260px]">document.pdf</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="sign-prev-btn" disabled class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                    <span id="sign-page-ind" class="text-xs font-bold text-slate-700 min-w-[82px] text-center">Page 1 of 1</span>
+                    <button type="button" id="sign-next-btn" disabled class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-40 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                </div>
+            </div>
+
+            <div id="sign-scroll-area" class="bg-slate-200/70 p-4 sm:p-6 overflow-auto flex justify-center items-start" style="min-height: 520px; max-height: 75vh;">
+                <div id="sign-page-wrap" class="relative bg-white shadow-xl shrink-0">
+                    <canvas id="sign-pdf-canvas" class="block"></canvas>
+                    <div id="sign-overlay-layer" class="absolute inset-0"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% include 'partials/tool_seo_section.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/sign_pdf.js') }}"></script>
+{% endblock %}

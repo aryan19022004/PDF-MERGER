@@ -114,6 +114,10 @@
                 <div class="hidden md:flex items-center space-x-1 lg:space-x-2">
                     <a href="/"
                         class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if request.path == '/' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Home</a>
+                    <a href="/compress-pdf"
+                        class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if 'compress-pdf' in request.path %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Compress</a>
+                    <a href="/edit"
+                        class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if request.path == '/edit' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Edit</a>
                     <a href="/merge"
                         class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if request.path == '/merge' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Merge</a>
                     <a href="/split"
@@ -161,6 +165,16 @@
                                     <span
                                         class="font-medium text-[14px] text-slate-700 group-hover/item:text-primary">Rearrange
                                         PDF</span>
+                                </a>
+                                <a href="/id-card-to-pdf"
+                                    class="flex items-center gap-3 p-3 rounded-xl hover:bg-indigo-50 group/item transition-colors">
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center group-hover/item:bg-orange-500 group-hover/item:text-white transition-colors">
+                                        <i class="fa-solid fa-id-card"></i>
+                                    </div>
+                                    <span
+                                        class="font-medium text-[14px] text-slate-700 group-hover/item:text-primary">ID Card
+                                        to A4</span>
                                 </a>
                             </div>
                         </div>
@@ -322,6 +336,16 @@
                                         class="font-medium text-[14px] text-slate-700 group-hover/item:text-primary">Watermark
                                         PDF</span>
                                 </a>
+                                <a href="/sign-pdf"
+                                    class="flex items-center gap-3 p-3 rounded-xl hover:bg-indigo-50 group/item transition-colors">
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-violet-50 text-violet-500 flex items-center justify-center group-hover/item:bg-violet-500 group-hover/item:text-white transition-colors">
+                                        <i class="fa-solid fa-file-signature"></i>
+                                    </div>
+                                    <span
+                                        class="font-medium text-[14px] text-slate-700 group-hover/item:text-primary">Sign
+                                        PDF</span>
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -343,6 +367,10 @@
             <div class="px-4 py-3 space-y-1 overflow-y-auto max-h-[80vh]">
                 <a href="/"
                     class="block px-4 py-3 rounded-xl font-medium {% if request.path == '/' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Home</a>
+                <a href="/compress-pdf"
+                    class="block px-4 py-3 rounded-xl font-medium {% if 'compress-pdf' in request.path %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Compress PDF</a>
+                <a href="/edit"
+                    class="block px-4 py-3 rounded-xl font-medium {% if request.path == '/edit' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Edit PDF</a>
                 <a href="/merge"
                     class="block px-4 py-3 rounded-xl font-medium {% if request.path == '/merge' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Merge
                     PDF</a>
@@ -400,6 +428,12 @@
                     <a href="/watermark"
                         class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 rounded-lg"><i
                             class="fa-solid fa-stamp w-4 text-indigo-500"></i> Watermark</a>
+                    <a href="/sign-pdf"
+                        class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 rounded-lg"><i
+                            class="fa-solid fa-file-signature w-4 text-violet-500"></i> Sign PDF</a>
+                    <a href="/id-card-to-pdf"
+                        class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:text-primary hover:bg-slate-50 rounded-lg"><i
+                            class="fa-solid fa-id-card w-4 text-orange-500"></i> ID Card A4</a>
                 </div>
             </div>
 
@@ -455,7 +489,9 @@
                         </a>
                         <a href="{{ social_twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X"
                             class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition-all hover:-translate-y-0.5">
-                            <i class="fa-brands fa-x-twitter text-base"></i>
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
                         </a>
                         <a href="{{ social_instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
                             class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-pink-600 flex items-center justify-center text-slate-300 hover:text-white transition-all hover:-translate-y-0.5">
@@ -468,6 +504,8 @@
                 <div>
                     <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Popular Tools</h3>
                     <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="/compress-pdf" class="hover:text-white transition-colors">Compress PDF (Exact KB)</a></li>
+                        <li><a href="/edit" class="hover:text-white transition-colors">Edit PDF</a></li>
                         <li><a href="/merge" class="hover:text-white transition-colors">Merge PDF</a></li>
                         <li><a href="/split" class="hover:text-white transition-colors">Split PDF</a></li>
                         <li><a href="/pdf-to-word" class="hover:text-white transition-colors">PDF to Word</a></li>
@@ -481,6 +519,8 @@
                 <div>
                     <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Organize &amp; Security</h3>
                     <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li><a href="/id-card-to-pdf" class="hover:text-white transition-colors">ID Card to A4 PDF</a></li>
+                        <li><a href="/sign-pdf" class="hover:text-white transition-colors">Sign PDF (e-Sign)</a></li>
                         <li><a href="/protect-pdf" class="hover:text-white transition-colors">Protect PDF</a></li>
                         <li><a href="/unprotect-pdf" class="hover:text-white transition-colors">Unlock PDF</a></li>
                         <li><a href="/watermark" class="hover:text-white transition-colors">Watermark PDF</a></li>
