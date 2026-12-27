@@ -68,6 +68,7 @@ SOCIAL_TWITTER = os.environ.get('SOCIAL_TWITTER', '#').strip() or '#'
 SOCIAL_INSTAGRAM = os.environ.get('SOCIAL_INSTAGRAM', '#').strip() or '#'
 ADSENSE_CLIENT_ID = os.environ.get('ADSENSE_CLIENT_ID', '').strip()
 ADSENSE_PUBLISHER_ID = os.environ.get('ADSENSE_PUBLISHER_ID', '').strip()
+GA_MEASUREMENT_ID = os.environ.get('GA_MEASUREMENT_ID', '').strip()
 
 # Guard against decompression bombs in Pillow
 Image.MAX_IMAGE_PIXELS = 40_000_000
@@ -87,6 +88,7 @@ ALLOWED_EXCEL_EXTS = {'.xls', '.xlsx', '.csv'}
 HEX_COLOR_RE = re.compile(r'^[0-9a-fA-F]{6}$')
 ADSENSE_CLIENT_RE = re.compile(r'^ca-pub-\d{10,20}$')
 ADSENSE_PUB_RE = re.compile(r'^pub-\d{10,20}$')
+GA_ID_RE = re.compile(r'^G-[A-Z0-9]{6,20}$')
 FONT_FAMILY_MAP = {
     'helv': 'Helvetica, Arial, sans-serif',
     'helvetica': 'Helvetica, Arial, sans-serif',
@@ -212,6 +214,7 @@ def _build_json_ld(path, seo, base_url):
 @app.context_processor
 def inject_site_globals():
     valid_client = ADSENSE_CLIENT_ID if ADSENSE_CLIENT_RE.match(ADSENSE_CLIENT_ID) else ''
+    valid_ga_id = GA_MEASUREMENT_ID if GA_ID_RE.match(GA_MEASUREMENT_ID) else ''
     base_url = get_base_url()
     req_path = request.path or '/'
     seo = get_seo_for_path(req_path)
@@ -225,6 +228,7 @@ def inject_site_globals():
         'social_twitter': SOCIAL_TWITTER,
         'social_instagram': SOCIAL_INSTAGRAM,
         'adsense_client': valid_client,
+        'ga_measurement_id': valid_ga_id,
         'current_year': datetime.now(timezone.utc).year,
         'max_upload_mb': max_mb,
         'seo': seo,
