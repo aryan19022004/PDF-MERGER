@@ -18,7 +18,7 @@ HOME_SEO = {
     'faqs': [
         (
             'Is DocBind completely free to use?',
-            'Yes. All 19 PDF utilities—including Merge PDF, Split PDF, PDF to Word, PDF to Excel, PDF to JPG, OCR, Watermark, Page Numbers, and Password Protection—are free to use with no sign-up or hidden fees.',
+            'Yes. All 23 PDF utilities—including Merge PDF, Split PDF, PDF to Word, PDF to Excel, PDF to JPG, OCR, Watermark, Page Numbers, and Password Protection—are free to use with no sign-up or hidden fees.',
         ),
         (
             'Are my uploaded PDF files stored on your server?',
