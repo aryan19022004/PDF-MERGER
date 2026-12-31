@@ -29,6 +29,64 @@
         map: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#f97316"/><path fill="#fff" d="M32 14c-8.3 0-15 6.5-15 14.6C17 39.2 32 51 32 51s15-11.8 15-22.4C47 20.5 40.3 14 32 14zm0 20c-3 0-5.5-2.5-5.5-5.5S29 23 32 23s5.5 2.5 5.5 5.5S35 34 32 34z"/></svg>',
     };
 
+    // 9 Curated Templates (8 Full Illustrated Poster Cards + Classic Minimal!)
+    const TEMPLATES = [
+        {
+            id: 'classic', name: 'Classic Clean', cat: 'business', poster: null,
+            fg: '#0f172a', fg2: '#0f172a', bg: '#ffffff', dotStyle: 'square', cornerStyle: 'square', logo: 'none',
+            heading: '', subtitle: '', footer: '',
+            swatch1: '#f8fafc', swatch2: '#e2e8f0', border: '#cbd5e1', icon: 'fa-solid fa-qrcode', iconColor: '#0f172a',
+        },
+        {
+            id: 'love_envelope', name: 'Romantic Love', cat: 'love', poster: 'love_envelope',
+            fg: '#7d1725', fg2: '#7d1725', bg: '#fffdf8', dotStyle: 'rounded', cornerStyle: 'extra-rounded', logo: 'none',
+            heading: 'For You My Cutie', subtitle: 'With all my heart', footer: 'Scan to open\na little surprise',
+            swatch1: '#e7ddd0', swatch2: '#738d7f', border: '#8c2330', icon: 'fa-solid fa-heart', iconColor: '#8c2330',
+        },
+        {
+            id: 'pastel_polaroid', name: 'Cute Pastel', cat: 'love', poster: 'pastel_polaroid',
+            fg: '#9333ea', fg2: '#ec4899', bg: '#fdf4ff', dotStyle: 'dots', cornerStyle: 'dot', logo: 'none',
+            heading: 'Just For You', subtitle: 'Sweetest vibes only', footer: 'Scan & smile!',
+            swatch1: '#fce7f3', swatch2: '#e9d5ff', border: '#d8b4fe', icon: 'fa-regular fa-heart', iconColor: '#a855f7',
+        },
+        {
+            id: 'royal_wedding', name: 'Royal Wedding', cat: 'love', poster: 'royal_wedding',
+            fg: '#6b1627', fg2: '#b45309', bg: '#fffbf0', dotStyle: 'classy-rounded', cornerStyle: 'extra-rounded', logo: 'none',
+            heading: 'Save The Date', subtitle: "You're warmly invited", footer: 'Scan for wedding details',
+            swatch1: '#4a0e1b', swatch2: '#7f1d1d', border: '#d4a34a', icon: 'fa-solid fa-crown', iconColor: '#fcd34d',
+        },
+        {
+            id: 'diwali_glow', name: 'Diwali Glow', cat: 'festival', poster: 'diwali_glow',
+            fg: '#b45309', fg2: '#ea580c', bg: '#ffffff', dotStyle: 'rounded', cornerStyle: 'extra-rounded', logo: 'none',
+            heading: 'Shubh Diwali', subtitle: 'May light fill your life', footer: 'Scan for festive wishes',
+            swatch1: '#2e1065', swatch2: '#9a3412', border: '#f59e0b', icon: 'fa-solid fa-fire-flame-curved', iconColor: '#fde047',
+        },
+        {
+            id: 'holi_splash', name: 'Holi Splash', cat: 'festival', poster: 'holi_splash',
+            fg: '#db2777', fg2: '#7c3aed', bg: '#ffffff', dotStyle: 'dots', cornerStyle: 'dot', logo: 'none',
+            heading: 'Happy Holi', subtitle: 'Colors of joy & happiness', footer: 'Scan for a colorful surprise',
+            swatch1: '#fce7f3', swatch2: '#cffafe', border: '#f472b6', icon: 'fa-solid fa-droplet', iconColor: '#db2777',
+        },
+        {
+            id: 'eid_mubarak', name: 'Eid Mubarak', cat: 'festival', poster: 'eid_mubarak',
+            fg: '#047857', fg2: '#0f766e', bg: '#f0fdf9', dotStyle: 'classy-rounded', cornerStyle: 'extra-rounded', logo: 'none',
+            heading: 'Eid Mubarak', subtitle: 'Peace, joy & blessings', footer: 'Scan for greetings',
+            swatch1: '#022c22', swatch2: '#065f46', border: '#10b981', icon: 'fa-solid fa-moon', iconColor: '#fde68a',
+        },
+        {
+            id: 'birthday_pop', name: 'Birthday Pop', cat: 'event', poster: 'birthday_pop',
+            fg: '#6d28d9', fg2: '#d97706', bg: '#faf5ff', dotStyle: 'dots', cornerStyle: 'dot', logo: 'none',
+            heading: 'Happy Birthday', subtitle: 'Make a wish today!', footer: 'Scan your birthday gift',
+            swatch1: '#f3e8ff', swatch2: '#fef3c7', border: '#c084fc', icon: 'fa-solid fa-cake-candles', iconColor: '#7c3aed',
+        },
+        {
+            id: 'cafe_standee', name: 'Cafe Menu', cat: 'business', poster: 'cafe_standee',
+            fg: '#5c2d16', fg2: '#92400e', bg: '#ffffff', dotStyle: 'rounded', cornerStyle: 'extra-rounded', logo: 'none',
+            heading: 'Scan For Menu', subtitle: 'Freshly brewed daily', footer: 'ORDER  •  PAY  •  REVIEW',
+            swatch1: '#2c1810', swatch2: '#78350f', border: '#d4a34a', icon: 'fa-solid fa-mug-hot', iconColor: '#fde68a',
+        },
+    ];
+
     const state = {
         type: appEl.dataset.defaultType || 'url',
         fileMode: { image: 'upload', pdf: 'upload' },
@@ -42,14 +100,29 @@
         ecc: 'Q',
         format: 'png',
         size: 1000,
-        logoMode: 'preset', // 'preset' | 'custom'
+        logoMode: 'preset',
         logoPreset: 'none',
         logoData: '',
+        activeTemplateId: 'classic',
+        tplCat: 'all',
+        usePoster: false,
+        posterKey: null,
+        posterHeading: 'For You My Cutie',
+        posterSubtitle: 'With all my heart',
+        posterFooter: 'Scan to open\na little surprise',
         currentPayload: '',
         isHosted: false,
     };
 
     const previewEl = document.getElementById('qr-preview-canvas');
+    const posterCanvas = document.getElementById('qr-poster-canvas');
+    const frameToggle = document.getElementById('qr-frame-toggle');
+    const headingInput = document.getElementById('qr-poster-heading');
+    const subtitleInput = document.getElementById('qr-poster-subtitle');
+    const footerInput = document.getElementById('qr-poster-footer');
+    const svgFrameNote = document.getElementById('qr-svg-frame-note');
+    const tplGrid = document.getElementById('qr-tpl-grid');
+
     const emptyHint = document.getElementById('qr-empty-hint');
     const statusBadge = document.getElementById('qr-live-status');
     const downloadBtn = document.getElementById('qr-download-btn');
@@ -64,18 +137,22 @@
     const mobileActiveLabel = document.getElementById('qr-mobile-active-label');
     const middleScroll = document.getElementById('qr-middle-scroll');
 
+    const fgPicker = document.getElementById('qr-fg-color');
+    const fg2Picker = document.getElementById('qr-fg2-color');
+    const bgPicker = document.getElementById('qr-bg-color');
+
     const qr = new QRCodeStyling({
-        width: 230,
-        height: 230,
+        width: 224,
+        height: 224,
         type: 'canvas',
         data: 'https://docbind.in',
-        margin: 12,
+        margin: 10,
         qrOptions: { errorCorrectionLevel: 'Q' },
         dotsOptions: { color: '#0f172a', type: 'square' },
         backgroundOptions: { color: '#ffffff' },
         cornersSquareOptions: { color: '#0f172a', type: 'square' },
         cornersDotOptions: { color: '#0f172a', type: 'square' },
-        imageOptions: { crossOrigin: 'anonymous', margin: 6, imageSize: 0.34, hideBackgroundDots: true },
+        imageOptions: { crossOrigin: 'anonymous', margin: 5, imageSize: 0.34, hideBackgroundDots: true },
     });
     qr.append(previewEl);
 
@@ -89,6 +166,89 @@
         const el = document.getElementById(id);
         return el ? el.value.trim() : '';
     };
+
+    function isPosterActive() {
+        return Boolean(state.usePoster && state.posterKey && window.DocBindQRPosters && window.DocBindQRPosters.has(state.posterKey));
+    }
+
+    function updatePosterUI() {
+        const active = isPosterActive();
+        if (frameToggle) frameToggle.checked = active;
+        if (headingInput && document.activeElement !== headingInput) headingInput.value = state.posterHeading;
+        if (subtitleInput && document.activeElement !== subtitleInput) subtitleInput.value = state.posterSubtitle;
+        if (footerInput && document.activeElement !== footerInput) footerInput.value = state.posterFooter.replace(/\n/g, ' ');
+        if (svgFrameNote) svgFrameNote.classList.toggle('hidden', !(active && state.format === 'svg'));
+    }
+
+    function renderTemplateGrid() {
+        if (!tplGrid) return;
+        tplGrid.innerHTML = '';
+        const list = state.tplCat === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.cat === state.tplCat);
+        list.forEach(tpl => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `qr-tpl-card rounded-2xl border-2 bg-white p-2 text-left cursor-pointer flex flex-col gap-1.5 ${state.activeTemplateId === tpl.id ? 'active' : 'border-slate-100 hover:border-slate-200'}`;
+
+            const swatch = document.createElement('div');
+            swatch.className = 'relative h-14 rounded-xl flex items-center justify-center overflow-hidden border';
+            swatch.style.background = `linear-gradient(135deg, ${tpl.swatch1}, ${tpl.swatch2})`;
+            swatch.style.borderColor = tpl.border;
+
+            const ic = document.createElement('i');
+            ic.className = `${tpl.icon} text-xl drop-shadow-sm`;
+            ic.style.color = tpl.iconColor;
+            swatch.appendChild(ic);
+
+            if (tpl.poster) {
+                const pill = document.createElement('span');
+                pill.className = 'absolute top-1.5 right-1.5 text-[8px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-white/90 text-slate-700 shadow-sm';
+                pill.textContent = 'CARD';
+                swatch.appendChild(pill);
+            }
+
+            btn.appendChild(swatch);
+
+            const nameEl = document.createElement('p');
+            nameEl.className = 'text-[11px] font-bold text-slate-800 truncate px-0.5';
+            nameEl.textContent = tpl.name;
+            btn.appendChild(nameEl);
+
+            const subEl = document.createElement('p');
+            subEl.className = 'text-[9px] font-semibold text-slate-400 truncate px-0.5 -mt-1';
+            subEl.textContent = tpl.heading || 'Plain QR code';
+            btn.appendChild(subEl);
+
+            btn.addEventListener('click', () => applyTemplate(tpl));
+            tplGrid.appendChild(btn);
+        });
+    }
+
+    function applyTemplate(tpl) {
+        state.activeTemplateId = tpl.id;
+        state.fg = tpl.fg;
+        state.fg2 = tpl.fg2;
+        state.bg = tpl.bg;
+        state.dotStyle = tpl.dotStyle;
+        state.cornerStyle = tpl.cornerStyle;
+        state.posterKey = tpl.poster;
+        state.usePoster = Boolean(tpl.poster);
+        state.posterHeading = tpl.heading;
+        state.posterSubtitle = tpl.subtitle;
+        state.posterFooter = tpl.footer;
+
+        fgPicker.value = tpl.fg;
+        fg2Picker.value = tpl.fg2;
+        bgPicker.value = tpl.bg;
+        document.querySelectorAll('[data-dot-style]').forEach(b => b.classList.toggle('active', b.dataset.dotStyle === tpl.dotStyle));
+        document.querySelectorAll('[data-corner-style]').forEach(b => b.classList.toggle('active', b.dataset.cornerStyle === tpl.cornerStyle));
+
+        // Poster cards look cleanest without an extra center logo cluttering the heart/frame
+        applyLogoPreset(tpl.logo);
+        renderTemplateGrid();
+        updatePosterUI();
+        renderQR();
+        showToast(`${tpl.name} applied!`, 'success');
+    }
 
     function buildPayload() {
         state.isHosted = false;
@@ -184,7 +344,7 @@
         }
     }
 
-    function buildQrOptions(payload, sizePx) {
+    function buildQrOptions(payload, sizePx, marginOverride) {
         const useGrad = state.fg.toLowerCase() !== state.fg2.toLowerCase();
         const dotsOpts = useGrad
             ? {
@@ -196,15 +356,36 @@
             width: sizePx,
             height: sizePx,
             data: payload,
-            margin: state.margin,
+            margin: typeof marginOverride === 'number' ? marginOverride : state.margin,
             qrOptions: { errorCorrectionLevel: state.ecc },
             dotsOptions: dotsOpts,
             backgroundOptions: { color: state.bg },
             cornersSquareOptions: { color: state.fg, type: state.cornerStyle },
             cornersDotOptions: { color: useGrad ? state.fg2 : state.fg, type: state.cornerStyle === 'dot' ? 'dot' : 'square' },
             image: state.logoData || undefined,
-            imageOptions: { crossOrigin: 'anonymous', margin: 6, imageSize: 0.34, hideBackgroundDots: true },
+            imageOptions: { crossOrigin: 'anonymous', margin: 5, imageSize: 0.34, hideBackgroundDots: true },
         };
+    }
+
+    async function renderPosterToCanvas(targetCanvas, payload, outWidth) {
+        if (document.fonts && document.fonts.ready) {
+            try { await document.fonts.ready; } catch { /* ignore */ }
+        }
+        const qrMargin = state.posterKey === 'love_envelope' ? 6 : Math.max(4, Math.round(state.margin * 0.6));
+        const tempQr = new QRCodeStyling({ ...buildQrOptions(payload, 520, qrMargin), type: 'canvas' });
+        const blob = await tempQr.getRawData('png');
+        const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            const u = URL.createObjectURL(blob);
+            i.onload = () => { URL.revokeObjectURL(u); resolve(i); };
+            i.onerror = reject;
+            i.src = u;
+        });
+        window.DocBindQRPosters.renderToCanvas(targetCanvas, state.posterKey, img, {
+            heading: state.posterHeading,
+            subtitle: state.posterSubtitle,
+            footer: state.posterFooter,
+        }, outWidth);
     }
 
     function setStatus(kind) {
@@ -220,30 +401,47 @@
         }
     }
 
+    let renderSeq = 0;
     let renderTimer = null;
     function scheduleRender() {
         clearTimeout(renderTimer);
-        renderTimer = setTimeout(renderQR, 80);
+        renderTimer = setTimeout(renderQR, 95);
     }
 
-    function renderQR() {
+    async function renderQR() {
+        const mySeq = ++renderSeq;
         const payload = buildPayload();
         state.currentPayload = payload;
+        const posterMode = isPosterActive();
+        const displayPayload = payload || 'https://docbind.in/qr-code-generator';
+
         if (!payload) {
-            qr.update(buildQrOptions('https://docbind.in/qr-code-generator', 230));
-            previewEl.classList.add('opacity-20');
             emptyHint.classList.remove('hidden');
             downloadBtn.disabled = true;
             copyImgBtn.disabled = true;
             setStatus('waiting');
-            return;
+        } else {
+            emptyHint.classList.add('hidden');
+            downloadBtn.disabled = false;
+            copyImgBtn.disabled = false;
+            setStatus(state.isHosted ? 'hosted' : 'live');
         }
-        qr.update(buildQrOptions(payload, 230));
-        previewEl.classList.remove('opacity-20');
-        emptyHint.classList.add('hidden');
-        downloadBtn.disabled = false;
-        copyImgBtn.disabled = false;
-        setStatus(state.isHosted ? 'hosted' : 'live');
+
+        if (posterMode) {
+            previewEl.classList.add('hidden');
+            posterCanvas.classList.remove('hidden');
+            posterCanvas.classList.toggle('opacity-35', !payload);
+            posterCanvas.classList.toggle('opacity-100', Boolean(payload));
+            try {
+                await renderPosterToCanvas(posterCanvas, displayPayload, 720);
+            } catch { /* fallback silently */ }
+            if (mySeq !== renderSeq) return;
+        } else {
+            posterCanvas.classList.add('hidden');
+            previewEl.classList.remove('hidden');
+            qr.update(buildQrOptions(displayPayload, 224));
+            previewEl.classList.toggle('opacity-20', !payload);
+        }
     }
 
     function applyLogoPreset(presetName) {
@@ -268,11 +466,10 @@
         if (activeBadge) activeBadge.textContent = TYPE_LABELS[type];
         if (mobileActiveLabel) mobileActiveLabel.textContent = TYPE_LABELS[type];
 
-        // Smart logo sync: never leave a mismatched preset icon (e.g. WhatsApp logo on Map QR!)
-        if (state.logoMode === 'preset') {
-            if (state.logoPreset !== 'none' && state.logoPreset !== type) {
-                applyLogoPreset(LOGO_SVGS[type] ? type : 'none');
-            }
+        // Auto-clear mismatched platform icons (keep poster designs untouched!)
+        const platformIcons = new Set(['whatsapp', 'instagram', 'youtube', 'wifi', 'upi', 'map']);
+        if (state.logoMode === 'preset' && platformIcons.has(state.logoPreset) && state.logoPreset !== type) {
+            applyLogoPreset(platformIcons.has(type) ? type : 'none');
         }
 
         if (middleScroll) middleScroll.scrollTo({ top: 0, behavior: 'smooth' });
@@ -282,6 +479,32 @@
         }
         renderQR();
     }
+
+    // Template filter pills
+    document.querySelectorAll('#qr-tpl-filters [data-tpl-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.tplCat = btn.dataset.tplCat;
+            document.querySelectorAll('#qr-tpl-filters [data-tpl-cat]').forEach(b => b.classList.toggle('active', b === btn));
+            renderTemplateGrid();
+        });
+    });
+
+    if (frameToggle) {
+        frameToggle.addEventListener('change', () => {
+            if (frameToggle.checked && !state.posterKey) {
+                // Default to Romantic Love card if toggled on from Classic!
+                const love = TEMPLATES.find(t => t.id === 'love_envelope');
+                if (love) applyTemplate(love);
+                return;
+            }
+            state.usePoster = frameToggle.checked;
+            updatePosterUI();
+            renderQR();
+        });
+    }
+    if (headingInput) headingInput.addEventListener('input', () => { state.posterHeading = headingInput.value; scheduleRender(); });
+    if (subtitleInput) subtitleInput.addEventListener('input', () => { state.posterSubtitle = subtitleInput.value; scheduleRender(); });
+    if (footerInput) footerInput.addEventListener('input', () => { state.posterFooter = footerInput.value; scheduleRender(); });
 
     // Sidebar collapse & mobile drawer
     if (sidebarCollapseBtn && sidebarEl) {
@@ -398,9 +621,6 @@
     });
 
     // Color presets & pickers
-    const fgPicker = document.getElementById('qr-fg-color');
-    const fg2Picker = document.getElementById('qr-fg2-color');
-    const bgPicker = document.getElementById('qr-bg-color');
     document.querySelectorAll('.qr-preset-color').forEach(btn => {
         btn.addEventListener('click', () => {
             state.fg = btn.dataset.fg;
@@ -468,6 +688,7 @@
         btn.addEventListener('click', () => {
             state.format = btn.dataset.fmt;
             document.querySelectorAll('#qr-format-group [data-fmt]').forEach(b => b.classList.toggle('active', b === btn));
+            updatePosterUI();
         });
     });
     document.querySelectorAll('#qr-size-group [data-sz]').forEach(btn => {
@@ -480,6 +701,24 @@
 
     downloadBtn.addEventListener('click', async () => {
         if (!state.currentPayload) return;
+        if (isPosterActive() && state.format !== 'svg') {
+            try {
+                const exportCanvas = document.createElement('canvas');
+                await renderPosterToCanvas(exportCanvas, state.currentPayload, state.size);
+                const mime = state.format === 'jpeg' ? 'image/jpeg' : (state.format === 'webp' ? 'image/webp' : 'image/png');
+                const blob = await new Promise(resolve => exportCanvas.toBlob(resolve, mime, 0.96));
+                const ext = state.format === 'jpeg' ? 'jpg' : state.format;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `docbind_${state.type}_${state.activeTemplateId}.${ext}`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+                showToast(`Downloaded ${state.activeTemplateId} card (${exportCanvas.width}×${exportCanvas.height}px)!`, 'success');
+                return;
+            } catch {
+                showToast('Poster export failed — downloading clean QR.', 'error');
+            }
+        }
         const exportQr = new QRCodeStyling({
             ...buildQrOptions(state.currentPayload, state.size),
             type: state.format === 'svg' ? 'svg' : 'canvas',
@@ -492,14 +731,22 @@
         if (!state.currentPayload) return;
         if (!navigator.clipboard || !window.ClipboardItem) return showToast('Copy not supported here.', 'error');
         try {
-            const exportQr = new QRCodeStyling({ ...buildQrOptions(state.currentPayload, 1000), type: 'canvas' });
-            const blob = await exportQr.getRawData('png');
+            let blob;
+            if (isPosterActive()) {
+                const c = document.createElement('canvas');
+                await renderPosterToCanvas(c, state.currentPayload, 1000);
+                blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+            } else {
+                blob = await (new QRCodeStyling({ ...buildQrOptions(state.currentPayload, 1000), type: 'canvas' })).getRawData('png');
+            }
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            showToast('QR image copied!', 'success');
+            showToast('QR card copied!', 'success');
         } catch {
             showToast('Could not copy image.', 'error');
         }
     });
 
+    renderTemplateGrid();
+    updatePosterUI();
     selectType(state.type);
 })();

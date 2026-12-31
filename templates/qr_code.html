@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
     .qr-nav-item {
         transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
@@ -44,6 +45,30 @@
         color: #4f46e5;
         border-bottom-color: #4f46e5;
         font-weight: 700;
+    }
+    .qr-tpl-filter.active {
+        background-color: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+    }
+    .qr-tpl-card {
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .qr-tpl-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.14);
+    }
+    .qr-tpl-card.active {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.22), 0 8px 20px -6px rgba(79, 70, 229, 0.18);
+    }
+    #qr-frame-shell {
+        transition: background 0.25s ease, border-color 0.25s ease, padding 0.2s ease, box-shadow 0.25s ease;
+    }
+    #qr-frame-shell.has-frame {
+        padding: 14px 14px 12px 14px;
+        border-radius: 18px;
+        box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.18);
     }
     #qr-preview-canvas canvas,
     #qr-preview-canvas svg {
@@ -489,14 +514,49 @@
 
                 <!-- Clean Underline Tabs (No long vertical scroll!) -->
                 <div class="flex gap-5 border-b border-slate-100 mb-4 overflow-x-auto">
-                    <button type="button" data-cust-tab="colors" class="qr-cust-tab active pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Colors</button>
+                    <button type="button" data-cust-tab="templates" class="qr-cust-tab active pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> Templates</button>
+                    <button type="button" data-cust-tab="colors" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Colors</button>
                     <button type="button" data-cust-tab="shape" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Shape &amp; Pattern</button>
                     <button type="button" data-cust-tab="logo" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Center Logo</button>
                     <button type="button" data-cust-tab="options" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Options</button>
                 </div>
 
+                <!-- Tab: One-Click Stylish Templates -->
+                <div data-cust-panel="templates" class="qr-cust-panel space-y-3.5">
+                    <!-- Category filter pills -->
+                    <div class="flex flex-wrap items-center gap-1.5" id="qr-tpl-filters">
+                        <button type="button" data-tpl-cat="all" class="qr-tpl-filter active px-3 py-1 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600 cursor-pointer transition-colors">All (9)</button>
+                        <button type="button" data-tpl-cat="love" class="qr-tpl-filter px-3 py-1 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:border-rose-300 cursor-pointer transition-colors">Love &amp; Cute</button>
+                        <button type="button" data-tpl-cat="festival" class="qr-tpl-filter px-3 py-1 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:border-amber-300 cursor-pointer transition-colors">Festivals</button>
+                        <button type="button" data-tpl-cat="event" class="qr-tpl-filter px-3 py-1 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:border-purple-300 cursor-pointer transition-colors">Events</button>
+                        <button type="button" data-tpl-cat="business" class="qr-tpl-filter px-3 py-1 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:border-indigo-300 cursor-pointer transition-colors">Business</button>
+                    </div>
+
+                    <!-- Template Cards Grid (populated cleanly by qr_code.js) -->
+                    <div id="qr-tpl-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+                    <!-- Editable Poster Card Texts -->
+                    <div id="qr-poster-fields" class="pt-3 border-t border-slate-100 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="qr-frame-toggle" class="w-4 h-4 accent-primary rounded">
+                                <span>Full Poster Card Design</span>
+                            </label>
+                            <span class="text-[10px] font-semibold text-slate-400">Edit text on card</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="qr-poster-heading" maxlength="30" placeholder="Heading (For You My Cutie)"
+                                class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-xs font-semibold text-slate-700">
+                            <input type="text" id="qr-poster-subtitle" maxlength="34" placeholder="Subtitle (With all my heart)"
+                                class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-xs font-semibold text-slate-700">
+                            <input type="text" id="qr-poster-footer" maxlength="36" placeholder="Bottom text (Scan with love)"
+                                class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-xs font-semibold text-slate-700">
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Tab: Colors -->
-                <div data-cust-panel="colors" class="qr-cust-panel space-y-4">
+                <div data-cust-panel="colors" class="qr-cust-panel hidden space-y-4">
                     <div class="flex flex-wrap gap-2">
                         <button type="button" data-fg="#0f172a" data-fg2="#0f172a" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-slate-900"></span> Classic</button>
                         <button type="button" data-fg="#4f46e5" data-fg2="#8b5cf6" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-gradient-to-r from-indigo-600 to-violet-500"></span> DocBind</button>
@@ -593,19 +653,25 @@
                         </span>
                     </div>
 
-                    <!-- Elevated QR Mockup Frame with Viewfinder Corners -->
-                    <div class="relative rounded-2xl bg-slate-50/80 border border-slate-200/70 p-4 flex items-center justify-center min-h-[250px]">
+                    <!-- Elevated QR / Illustrated Poster Preview Frame -->
+                    <div class="relative rounded-2xl bg-slate-50/80 border border-slate-200/70 p-3 flex items-center justify-center min-h-[300px]">
                         <span class="qr-corner qr-corner-tl"></span>
                         <span class="qr-corner qr-corner-tr"></span>
                         <span class="qr-corner qr-corner-bl"></span>
                         <span class="qr-corner qr-corner-br"></span>
-                        <div id="qr-preview-canvas" class="transition-opacity duration-200 opacity-20 bg-white rounded-xl p-1.5 shadow-sm"></div>
+                        <div id="qr-frame-shell" class="relative flex flex-col items-center justify-center transition-all w-full">
+                            <div id="qr-preview-canvas" class="transition-opacity duration-200 opacity-20 bg-white rounded-xl p-1.5 shadow-sm"></div>
+                            <canvas id="qr-poster-canvas" class="hidden max-w-full max-h-[320px] w-auto h-auto rounded-xl shadow-md transition-opacity duration-200"></canvas>
+                        </div>
                         <div id="qr-empty-hint" class="absolute inset-0 flex items-center justify-center pointer-events-none px-4 text-center">
-                            <span class="bg-white border border-slate-200/90 shadow-sm px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-slate-500">
+                            <span class="bg-white/95 border border-slate-200/90 shadow-sm px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-slate-500">
                                 Enter details to generate QR
                             </span>
                         </div>
                     </div>
+                    <p id="qr-svg-frame-note" class="hidden text-[10px] text-amber-600 font-semibold text-center mt-1.5">
+                        Poster artwork exports in PNG, JPG &amp; WEBP. SVG downloads clean QR only.
+                    </p>
                 </div>
 
                 <!-- Segmented Format + Size + Primary Actions -->
@@ -652,5 +718,6 @@
 
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/vendor/qr-code-styling.js') }}"></script>
+<script src="{{ url_for('static', filename='js/qr_posters.js') }}"></script>
 <script src="{{ url_for('static', filename='js/qr_code.js') }}"></script>
 {% endblock %}
