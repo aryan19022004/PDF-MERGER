@@ -4,11 +4,10 @@
 <section class="max-w-7xl mx-auto px-4 py-12 md:py-20 text-center">
     <h1
         class="text-5xl md:text-7xl font-extrabold font-heading text-slate-800 mb-6 bg-clip-text text-transparent bg-gradient-to-r from-primary via-indigo-500 to-secondary leading-tight pb-2">
-        Every tool you need <br class="hidden md:block"> to work with PDFs
+        Every tool you need <br class="hidden md:block"> for PDFs &amp; QR Codes
     </h1>
     <p class="text-[19px] md:text-xl text-slate-500 max-w-3xl mx-auto mb-10 leading-relaxed font-medium">
-        Merge, Split, Convert and Edit PDFs securely and in an instant with our fast and completely free modern online
-        toolkit.
+        Compress PDFs to exact KB, print Aadhaar/PAN on A4, generate custom QR codes, merge, split, convert, and e-sign documents online — 100% free with no login.
     </p>
 
     <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -16,21 +15,46 @@
             class="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-indigo-700 text-white font-semibold rounded-2xl shadow-lg shadow-indigo-600/30 transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
             <i class="fa-solid fa-file-zipper"></i> Compress PDF (Exact KB)
         </a>
-        <a href="/merge"
+        <a href="/qr-code-generator"
             class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-indigo-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
-            <i class="fa-solid fa-code-merge text-indigo-500"></i> Merge PDF
+            <i class="fa-solid fa-qrcode text-indigo-500"></i> QR Code Generator
         </a>
-        <a href="/split"
-            class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-violet-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
-            <i class="fa-solid fa-scissors text-violet-500"></i> Split PDF
+        <a href="/id-card-to-pdf"
+            class="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 hover:border-orange-300 font-semibold rounded-2xl shadow-sm transition-all hover:-translate-y-1 flex items-center justify-center gap-3 text-lg">
+            <i class="fa-solid fa-id-card text-orange-500"></i> ID Card to A4
         </a>
     </div>
 </section>
 
 <section class="max-w-7xl mx-auto px-4 pb-20">
+    <h2 class="sr-only">All Free Online PDF and QR Code Tools</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
         <!-- Core Tools -->
+        <a href="/qr-code-generator"
+            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(79,70,229,0.20)] hover:border-indigo-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
+            <span class="absolute top-3 right-3 bg-primary text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">New</span>
+            <div
+                class="w-16 h-16 rounded-2xl bg-indigo-50 text-primary flex items-center justify-center text-2xl mb-5 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <h3 class="text-lg font-bold font-heading text-slate-800 mb-2 group-hover:text-primary transition-colors">
+                QR Code Generator</h3>
+            <p class="text-sm text-slate-500 font-medium leading-relaxed">Create custom QR codes for URL, WhatsApp, Instagram, YouTube, UPI, Wi-Fi, Image &amp; PDF.</p>
+        </a>
+
+        <a href="/qr-code-reader"
+            class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(16,185,129,0.20)] hover:border-emerald-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
+            <span class="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">New</span>
+            <div
+                class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-5 group-hover:bg-emerald-500 group-hover:text-white transition-colors duration-300">
+                <i class="fa-solid fa-expand"></i>
+            </div>
+            <h3 class="text-lg font-bold font-heading text-slate-800 mb-2 group-hover:text-emerald-600 transition-colors">
+                QR Code Reader</h3>
+            <p class="text-sm text-slate-500 font-medium leading-relaxed">Scan or upload any QR image, PDF, screenshot, or camera to extract links, UPI &amp; Wi-Fi.</p>
+        </a>
+
         <a href="/compress-pdf"
             class="relative group bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_10px_30px_-5px_rgba(16,185,129,0.18)] hover:border-emerald-200 transition-all duration-300 hover:-translate-y-1 flex flex-col items-center text-center">
             <span class="absolute top-3 right-3 bg-emerald-500 text-white text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full shadow-sm">Popular</span>

@@ -1,0 +1,656 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .qr-nav-item {
+        transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .qr-nav-item.active {
+        background-color: #eef2ff;
+        color: #4338ca;
+        font-weight: 700;
+        box-shadow: inset 3px 0 0 #4f46e5;
+    }
+    .qr-nav-item.active i {
+        color: #4f46e5;
+    }
+    .qr-pill-opt {
+        transition: all 0.15s ease;
+    }
+    .qr-pill-opt.active {
+        background-color: #ffffff;
+        color: #4f46e5;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(79, 70, 229, 0.15);
+    }
+    .qr-style-btn.active {
+        background-color: #eef2ff;
+        border-color: #4f46e5;
+        color: #4338ca;
+        font-weight: 700;
+    }
+    .qr-logo-btn.active {
+        background-color: #eef2ff;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    }
+    .qr-mode-btn.active {
+        background-color: #ffffff;
+        color: #4f46e5;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .qr-cust-tab.active {
+        color: #4f46e5;
+        border-bottom-color: #4f46e5;
+        font-weight: 700;
+    }
+    #qr-preview-canvas canvas,
+    #qr-preview-canvas svg {
+        max-width: 100%;
+        height: auto !important;
+        border-radius: 10px;
+        display: block;
+        margin: 0 auto;
+    }
+
+    /* Smooth collapsible sidebar */
+    #qr-sidebar {
+        transition: width 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @media (min-width: 1024px) {
+        #qr-sidebar {
+            width: 224px;
+        }
+        #qr-sidebar.is-collapsed {
+            width: 68px;
+        }
+        #qr-sidebar.is-collapsed .qr-sb-hide {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #qr-sidebar.is-collapsed .qr-nav-item {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+            gap: 0;
+        }
+        #qr-sidebar.is-collapsed .qr-sb-head {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        #qr-sidebar.is-collapsed #qr-sidebar-collapse-icon {
+            transform: rotate(180deg);
+        }
+    }
+    .qr-sb-hide {
+        transition: opacity 0.16s ease, width 0.2s ease;
+    }
+    .qr-scroll::-webkit-scrollbar {
+        width: 5px;
+    }
+    .qr-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .qr-scroll::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.32);
+        border-radius: 999px;
+    }
+    .qr-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 0.52);
+    }
+
+    /* Subtle viewfinder corners on QR preview */
+    .qr-corner {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-color: #c7d2fe;
+        pointer-events: none;
+    }
+    .qr-corner-tl { top: 10px; left: 10px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 8px; }
+    .qr-corner-tr { top: 10px; right: 10px; border-top: 2.5px solid; border-right: 2.5px solid; border-top-right-radius: 8px; }
+    .qr-corner-bl { bottom: 10px; left: 10px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-bottom-left-radius: 8px; }
+    .qr-corner-br { bottom: 10px; right: 10px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-[1380px] w-full mx-auto px-3 sm:px-5 lg:px-6 -mt-3" id="qr-app" data-default-type="{{ default_qr_type|default('url') }}">
+
+    <!-- Clean Compact App Header + Create/Scan Switcher -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="min-w-0">
+            <h1 class="text-2xl md:text-[28px] font-extrabold font-heading text-slate-900 tracking-tight leading-tight">
+                {{ seo.name if seo and seo.name else 'Free QR Code Generator' }}
+            </h1>
+            <p class="text-[13px] text-slate-500 mt-0.5 truncate">
+                {{ qr_subtitle if qr_subtitle else 'Free, static & customizable QR codes — no sign-up, no watermark.' }}
+            </p>
+        </div>
+        <div class="inline-flex p-1 bg-white/90 border border-slate-200/80 rounded-2xl shadow-sm shrink-0 self-start sm:self-center">
+            <a href="/qr-code-generator" class="px-4 py-1.5 rounded-xl bg-indigo-50 text-primary font-bold text-xs inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-qrcode"></i> Create QR
+            </a>
+            <a href="/qr-code-reader" class="px-4 py-1.5 rounded-xl text-slate-600 hover:text-primary font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-expand"></i> Scan / Read QR
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Category Dropdown Trigger (< lg) -->
+    <div class="lg:hidden mb-3">
+        <button type="button" id="qr-mobile-cat-toggle"
+            class="w-full flex items-center justify-between px-4 py-3 bg-white rounded-2xl border border-slate-200 shadow-sm text-sm font-bold text-slate-800 cursor-pointer">
+            <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-bars text-primary text-xs"></i>
+                <span>Type: <span id="qr-mobile-active-label" class="text-primary">URL / Link</span></span>
+            </span>
+            <i id="qr-mobile-cat-chevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
+        </button>
+    </div>
+
+    <!-- Unified 3-Pane Studio Shell -->
+    <div class="flex flex-col lg:flex-row gap-4 items-stretch lg:h-[calc(100vh-178px)] lg:min-h-[540px] lg:max-h-[760px]">
+
+        <!-- LEFT: Calm Collapsible Categories Sidebar -->
+        <aside id="qr-sidebar"
+            class="hidden lg:flex flex-col shrink-0 bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] overflow-hidden">
+            <div class="qr-sb-head flex items-center justify-between px-3.5 py-3 border-b border-slate-100 shrink-0">
+                <span class="qr-sb-hide text-[11px] font-bold uppercase tracking-wider text-slate-400">Types</span>
+                <button type="button" id="qr-sidebar-collapse-btn" title="Toggle sidebar"
+                    class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+                    <i id="qr-sidebar-collapse-icon" class="fa-solid fa-angles-left text-[11px] transition-transform duration-200"></i>
+                </button>
+            </div>
+
+            <nav aria-label="QR Code Types" class="qr-scroll flex-1 overflow-y-auto py-2 px-1.5 space-y-0.5">
+                <button type="button" data-qr-type="url" title="URL / Link" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-link w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">URL / Link</span>
+                </button>
+                <button type="button" data-qr-type="whatsapp" title="WhatsApp" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-brands fa-whatsapp w-4 text-center text-slate-400 text-[15px] shrink-0"></i>
+                    <span class="qr-sb-hide truncate">WhatsApp</span>
+                </button>
+                <button type="button" data-qr-type="instagram" title="Instagram" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-brands fa-instagram w-4 text-center text-slate-400 text-[15px] shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Instagram</span>
+                </button>
+                <button type="button" data-qr-type="youtube" title="YouTube" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-brands fa-youtube w-4 text-center text-slate-400 text-[15px] shrink-0"></i>
+                    <span class="qr-sb-hide truncate">YouTube</span>
+                </button>
+                <button type="button" data-qr-type="upi" title="UPI Payment" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-indian-rupee-sign w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">UPI Payment</span>
+                </button>
+
+                <div class="my-1.5 mx-2.5 border-t border-slate-100"></div>
+
+                <button type="button" data-qr-type="image" title="Image" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-regular fa-image w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Image</span>
+                </button>
+                <button type="button" data-qr-type="pdf" title="PDF" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-regular fa-file-pdf w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">PDF</span>
+                </button>
+                <button type="button" data-qr-type="text" title="Text" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-align-left w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Text</span>
+                </button>
+                <button type="button" data-qr-type="map" title="Map / Location" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-location-dot w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Map / Location</span>
+                </button>
+                <button type="button" data-qr-type="google_form" title="Google Forms" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-regular fa-rectangle-list w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Google Forms</span>
+                </button>
+
+                <div class="my-1.5 mx-2.5 border-t border-slate-100"></div>
+
+                <button type="button" data-qr-type="wifi" title="Wi-Fi" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-wifi w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Wi-Fi</span>
+                </button>
+                <button type="button" data-qr-type="email" title="Email" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-regular fa-envelope w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Email</span>
+                </button>
+                <button type="button" data-qr-type="phone" title="Phone Call" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-phone w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">Phone Call</span>
+                </button>
+                <button type="button" data-qr-type="sms" title="SMS" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-regular fa-comment-dots w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">SMS</span>
+                </button>
+                <button type="button" data-qr-type="vcard" title="vCard Contact" class="qr-nav-item qr-type-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-regular fa-address-card w-4 text-center text-slate-400 shrink-0"></i>
+                    <span class="qr-sb-hide truncate">vCard Contact</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- CENTER: Scrollable Editor (Content + Tabbed Customize) -->
+        <div id="qr-middle-scroll" class="qr-scroll flex-1 min-w-0 bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] lg:overflow-y-auto flex flex-col">
+
+            <!-- Step 1: Content -->
+            <section class="p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <h2 class="text-[15px] font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-md bg-slate-900 text-white text-[10px] font-extrabold inline-flex items-center justify-center">1</span>
+                        <span id="qr-active-badge">URL / Link</span>
+                    </h2>
+                    <span class="text-[11px] font-medium text-slate-400">Live preview updates automatically</span>
+                </div>
+
+                <!-- URL / Link -->
+                <div data-qr-panel="url" class="qr-panel space-y-2.5">
+                    <label for="qr-url-input" class="block text-xs font-semibold text-slate-600">Website URL</label>
+                    <input type="url" id="qr-url-input" placeholder="https://example.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800 transition-all">
+                </div>
+
+                <!-- WhatsApp -->
+                <div data-qr-panel="whatsapp" class="qr-panel hidden space-y-3.5">
+                    <div>
+                        <label for="qr-wa-phone" class="block text-xs font-semibold text-slate-600 mb-1.5">WhatsApp Number</label>
+                        <div class="flex gap-2">
+                            <select id="qr-wa-code" class="w-28 shrink-0 px-3 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-semibold text-slate-700 outline-none focus:border-primary">
+                                <option value="91" selected>IN +91</option>
+                                <option value="1">US +1</option>
+                                <option value="44">UK +44</option>
+                                <option value="971">AE +971</option>
+                                <option value="61">AU +61</option>
+                                <option value="65">SG +65</option>
+                                <option value="92">PK +92</option>
+                                <option value="880">BD +880</option>
+                                <option value="977">NP +977</option>
+                            </select>
+                            <input type="tel" id="qr-wa-phone" placeholder="9876543210" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="qr-wa-msg" class="block text-xs font-semibold text-slate-600 mb-1.5">Pre-filled Message <span class="text-slate-400 font-normal">(optional)</span></label>
+                        <textarea id="qr-wa-msg" rows="2" placeholder="Hi! I scanned your QR code..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800 resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Instagram -->
+                <div data-qr-panel="instagram" class="qr-panel hidden space-y-2">
+                    <label for="qr-ig-input" class="block text-xs font-semibold text-slate-600">Username or Profile / Reel URL</label>
+                    <input type="text" id="qr-ig-input" placeholder="@yourusername or https://instagram.com/..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                </div>
+
+                <!-- YouTube -->
+                <div data-qr-panel="youtube" class="qr-panel hidden space-y-2">
+                    <label for="qr-yt-input" class="block text-xs font-semibold text-slate-600">Channel, Video, Shorts URL or @Handle</label>
+                    <input type="text" id="qr-yt-input" placeholder="https://youtube.com/@yourchannel" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                </div>
+
+                <!-- Text -->
+                <div data-qr-panel="text" class="qr-panel hidden space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label for="qr-text-input" class="block text-xs font-semibold text-slate-600">Message / Note / Coupon</label>
+                        <span id="qr-text-count" class="text-[11px] font-medium text-slate-400">0 / 1000</span>
+                    </div>
+                    <textarea id="qr-text-input" rows="3" maxlength="1000" placeholder="Enter any text to encode..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800 resize-none"></textarea>
+                </div>
+
+                <!-- Image (Upload OR URL) -->
+                <div data-qr-panel="image" class="qr-panel hidden space-y-3">
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-0.5">
+                        <button type="button" data-file-mode="image:upload" class="qr-mode-btn active px-3.5 py-1.5 rounded-lg text-xs text-slate-600 transition-all cursor-pointer">Upload File</button>
+                        <button type="button" data-file-mode="image:url" class="qr-mode-btn px-3.5 py-1.5 rounded-lg text-xs text-slate-600 transition-all cursor-pointer">Image URL</button>
+                    </div>
+                    <div id="qr-image-upload-wrap" class="space-y-2.5">
+                        <div id="qr-image-dropzone" class="relative cursor-pointer rounded-xl border border-dashed border-indigo-300 bg-indigo-50/20 hover:bg-indigo-50/50 p-5 text-center transition-colors">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-indigo-400 mb-1.5"></i>
+                            <p class="text-sm font-semibold text-slate-700">Click or drop an image</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">JPG, PNG, WEBP &bull; up to {{ max_upload_mb }} MB &bull; kept {{ qr_ttl_days|default(7) }} days</p>
+                            <input type="file" id="qr-image-file" accept="image/png,image/jpeg,image/webp" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        </div>
+                        <div id="qr-image-status" class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                            <span class="font-semibold text-emerald-700 truncate flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> <span id="qr-image-filename">Uploaded</span></span>
+                            <button type="button" id="qr-image-clear" class="text-red-600 font-bold hover:underline shrink-0 cursor-pointer">Remove</button>
+                        </div>
+                    </div>
+                    <div id="qr-image-url-wrap" class="hidden">
+                        <input type="url" id="qr-image-url-input" placeholder="https://example.com/photo.jpg or Drive link" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                    </div>
+                </div>
+
+                <!-- PDF (Upload OR URL) -->
+                <div data-qr-panel="pdf" class="qr-panel hidden space-y-3">
+                    <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-0.5">
+                        <button type="button" data-file-mode="pdf:upload" class="qr-mode-btn active px-3.5 py-1.5 rounded-lg text-xs text-slate-600 transition-all cursor-pointer">Upload PDF</button>
+                        <button type="button" data-file-mode="pdf:url" class="qr-mode-btn px-3.5 py-1.5 rounded-lg text-xs text-slate-600 transition-all cursor-pointer">PDF Link</button>
+                    </div>
+                    <div id="qr-pdf-upload-wrap" class="space-y-2.5">
+                        <div id="qr-pdf-dropzone" class="relative cursor-pointer rounded-xl border border-dashed border-indigo-300 bg-indigo-50/20 hover:bg-indigo-50/50 p-5 text-center transition-colors">
+                            <i class="fa-regular fa-file-pdf text-2xl text-rose-500 mb-1.5"></i>
+                            <p class="text-sm font-semibold text-slate-700">Click or drop a PDF</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Up to {{ max_upload_mb }} MB &bull; kept {{ qr_ttl_days|default(7) }} days &bull; <a href="/compress-pdf" class="text-primary hover:underline">Compress first?</a></p>
+                            <input type="file" id="qr-pdf-file" accept="application/pdf,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        </div>
+                        <div id="qr-pdf-status" class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                            <span class="font-semibold text-emerald-700 truncate flex items-center gap-2"><i class="fa-solid fa-circle-check"></i> <span id="qr-pdf-filename">Uploaded</span></span>
+                            <button type="button" id="qr-pdf-clear" class="text-red-600 font-bold hover:underline shrink-0 cursor-pointer">Remove</button>
+                        </div>
+                    </div>
+                    <div id="qr-pdf-url-wrap" class="hidden">
+                        <input type="url" id="qr-pdf-url-input" placeholder="https://example.com/menu.pdf or Drive link" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                    </div>
+                </div>
+
+                <!-- Map / Location -->
+                <div data-qr-panel="map" class="qr-panel hidden space-y-3">
+                    <div>
+                        <label for="qr-map-link" class="block text-xs font-semibold text-slate-600 mb-1">Google Maps Link</label>
+                        <input type="url" id="qr-map-link" placeholder="https://maps.google.com/?q=..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="qr-map-lat" class="block text-[11px] font-semibold text-slate-500 mb-1">Latitude</label>
+                            <input type="text" id="qr-map-lat" placeholder="28.6139" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                        <div>
+                            <label for="qr-map-lng" class="block text-[11px] font-semibold text-slate-500 mb-1">Longitude</label>
+                            <input type="text" id="qr-map-lng" placeholder="77.2090" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                    </div>
+                    <button type="button" id="qr-use-location-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-primary text-xs font-semibold transition-colors cursor-pointer">
+                        <i class="fa-solid fa-crosshairs text-primary"></i> Use Current Location
+                    </button>
+                </div>
+
+                <!-- Google Forms -->
+                <div data-qr-panel="google_form" class="qr-panel hidden space-y-2">
+                    <label for="qr-form-input" class="block text-xs font-semibold text-slate-600">Google Form URL</label>
+                    <input type="url" id="qr-form-input" placeholder="https://forms.gle/... or docs.google.com/forms/..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                </div>
+
+                <!-- UPI Payment -->
+                <div data-qr-panel="upi" class="qr-panel hidden space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="qr-upi-id" class="block text-xs font-semibold text-slate-600 mb-1">UPI ID <span class="text-red-500">*</span></label>
+                            <input type="text" id="qr-upi-id" placeholder="name@okaxis / @ybl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary focus:ring-4 focus:ring-indigo-500/10 outline-none text-sm font-medium text-slate-800">
+                        </div>
+                        <div>
+                            <label for="qr-upi-name" class="block text-xs font-semibold text-slate-600 mb-1">Payee / Shop Name</label>
+                            <input type="text" id="qr-upi-name" placeholder="Sharma Cafe" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                        <div>
+                            <label for="qr-upi-amount" class="block text-xs font-semibold text-slate-600 mb-1">Amount (&#8377;) <span class="text-slate-400 font-normal">(optional)</span></label>
+                            <input type="number" id="qr-upi-amount" min="1" step="0.01" placeholder="500" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                        <div>
+                            <label for="qr-upi-note" class="block text-xs font-semibold text-slate-600 mb-1">Note <span class="text-slate-400 font-normal">(optional)</span></label>
+                            <input type="text" id="qr-upi-note" placeholder="Order #102" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wi-Fi -->
+                <div data-qr-panel="wifi" class="qr-panel hidden space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="qr-wifi-ssid" class="block text-xs font-semibold text-slate-600 mb-1">Network Name (SSID)</label>
+                            <input type="text" id="qr-wifi-ssid" placeholder="My_WiFi_5G" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                        <div>
+                            <label for="qr-wifi-enc" class="block text-xs font-semibold text-slate-600 mb-1">Security</label>
+                            <select id="qr-wifi-enc" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-700 outline-none focus:border-primary">
+                                <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                                <option value="WEP">WEP</option>
+                                <option value="nopass">Open (No Password)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+                        <div class="flex-1">
+                            <label for="qr-wifi-pass" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                            <input type="text" id="qr-wifi-pass" placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 pb-3 cursor-pointer shrink-0">
+                            <input type="checkbox" id="qr-wifi-hidden" class="w-4 h-4 accent-primary rounded">
+                            <span>Hidden SSID</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div data-qr-panel="email" class="qr-panel hidden space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="email" id="qr-email-to" placeholder="hello@example.com *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        <input type="text" id="qr-email-sub" placeholder="Subject (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                    </div>
+                    <textarea id="qr-email-body" rows="2" placeholder="Default message (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800 resize-none"></textarea>
+                </div>
+
+                <!-- Phone -->
+                <div data-qr-panel="phone" class="qr-panel hidden">
+                    <label for="qr-phone-input" class="block text-xs font-semibold text-slate-600 mb-1.5">Phone Number</label>
+                    <div class="flex gap-2">
+                        <select id="qr-phone-code" class="w-28 shrink-0 px-3 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-semibold text-slate-700 outline-none focus:border-primary">
+                            <option value="+91" selected>IN +91</option>
+                            <option value="+1">US +1</option>
+                            <option value="+44">UK +44</option>
+                            <option value="+971">AE +971</option>
+                        </select>
+                        <input type="tel" id="qr-phone-input" placeholder="9876543210" class="flex-1 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                    </div>
+                </div>
+
+                <!-- SMS -->
+                <div data-qr-panel="sms" class="qr-panel hidden space-y-2.5">
+                    <div class="flex gap-2">
+                        <select id="qr-sms-code" class="w-28 shrink-0 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-semibold text-slate-700 outline-none focus:border-primary">
+                            <option value="+91" selected>IN +91</option>
+                            <option value="+1">US +1</option>
+                            <option value="+44">UK +44</option>
+                            <option value="+971">AE +971</option>
+                        </select>
+                        <input type="tel" id="qr-sms-phone" placeholder="9876543210" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                    </div>
+                    <textarea id="qr-sms-msg" rows="2" placeholder="Pre-filled SMS text (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800 resize-none"></textarea>
+                </div>
+
+                <!-- vCard Contact -->
+                <div data-qr-panel="vcard" class="qr-panel hidden space-y-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="qr-vc-name" placeholder="Full Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        <input type="tel" id="qr-vc-phone" placeholder="Phone Number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        <input type="email" id="qr-vc-email" placeholder="Email Address" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                        <input type="text" id="qr-vc-org" placeholder="Company / Shop" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                    </div>
+                    <input type="url" id="qr-vc-url" placeholder="Website URL (optional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-primary outline-none text-sm font-medium text-slate-800">
+                </div>
+            </section>
+
+            <!-- Divider -->
+            <div class="border-t border-slate-100"></div>
+
+            <!-- Step 2: Compact Tabbed Customize -->
+            <section class="p-5 sm:p-6 flex-1">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-[15px] font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-md bg-slate-900 text-white text-[10px] font-extrabold inline-flex items-center justify-center">2</span>
+                        <span>Customize Design</span>
+                    </h2>
+                </div>
+
+                <!-- Clean Underline Tabs (No long vertical scroll!) -->
+                <div class="flex gap-5 border-b border-slate-100 mb-4 overflow-x-auto">
+                    <button type="button" data-cust-tab="colors" class="qr-cust-tab active pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Colors</button>
+                    <button type="button" data-cust-tab="shape" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Shape &amp; Pattern</button>
+                    <button type="button" data-cust-tab="logo" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Center Logo</button>
+                    <button type="button" data-cust-tab="options" class="qr-cust-tab pb-2.5 text-xs font-semibold text-slate-500 border-b-2 border-transparent hover:text-slate-800 whitespace-nowrap cursor-pointer">Options</button>
+                </div>
+
+                <!-- Tab: Colors -->
+                <div data-cust-panel="colors" class="qr-cust-panel space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-fg="#0f172a" data-fg2="#0f172a" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-slate-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-slate-900"></span> Classic</button>
+                        <button type="button" data-fg="#4f46e5" data-fg2="#8b5cf6" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-indigo-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-gradient-to-r from-indigo-600 to-violet-500"></span> DocBind</button>
+                        <button type="button" data-fg="#059669" data-fg2="#10b981" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-emerald-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-emerald-600"></span> Emerald</button>
+                        <button type="button" data-fg="#db2777" data-fg2="#f97316" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-pink-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-gradient-to-r from-pink-600 to-orange-500"></span> Sunset</button>
+                        <button type="button" data-fg="#dc2626" data-fg2="#991b1b" data-bg="#ffffff" class="qr-preset-color inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:border-red-400 text-xs font-semibold text-slate-700 cursor-pointer"><span class="w-3 h-3 rounded-full bg-red-600"></span> Crimson</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-600">Color 1</span>
+                            <input type="color" id="qr-fg-color" value="#0f172a" class="w-7 h-7 rounded-md cursor-pointer border-0 bg-transparent p-0">
+                        </label>
+                        <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-600">Color 2</span>
+                            <input type="color" id="qr-fg2-color" value="#0f172a" class="w-7 h-7 rounded-md cursor-pointer border-0 bg-transparent p-0">
+                        </label>
+                        <label class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                            <span class="text-xs font-semibold text-slate-600">BG</span>
+                            <input type="color" id="qr-bg-color" value="#ffffff" class="w-7 h-7 rounded-md cursor-pointer border-0 bg-transparent p-0">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Tab: Shape -->
+                <div data-cust-panel="shape" class="qr-cust-panel hidden space-y-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Dot Pattern</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-dot-style="square" class="qr-style-btn active px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Square</button>
+                            <button type="button" data-dot-style="rounded" class="qr-style-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Rounded</button>
+                            <button type="button" data-dot-style="dots" class="qr-style-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Dots</button>
+                            <button type="button" data-dot-style="classy-rounded" class="qr-style-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Classy</button>
+                            <button type="button" data-dot-style="extra-rounded" class="qr-style-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Soft</button>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Corner Eyes</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-corner-style="square" class="qr-style-btn active px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Square</button>
+                            <button type="button" data-corner-style="extra-rounded" class="qr-style-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Rounded</button>
+                            <button type="button" data-corner-style="dot" class="qr-style-btn px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 cursor-pointer">Circle</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Logo -->
+                <div data-cust-panel="logo" class="qr-cust-panel hidden space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-logo-preset="none" class="qr-logo-btn active px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 cursor-pointer">None</button>
+                        <button type="button" data-logo-preset="whatsapp" title="WhatsApp" class="qr-logo-btn w-10 h-10 rounded-xl border border-slate-200 bg-white text-emerald-600 flex items-center justify-center cursor-pointer"><i class="fa-brands fa-whatsapp text-lg"></i></button>
+                        <button type="button" data-logo-preset="instagram" title="Instagram" class="qr-logo-btn w-10 h-10 rounded-xl border border-slate-200 bg-white text-pink-600 flex items-center justify-center cursor-pointer"><i class="fa-brands fa-instagram text-lg"></i></button>
+                        <button type="button" data-logo-preset="youtube" title="YouTube" class="qr-logo-btn w-10 h-10 rounded-xl border border-slate-200 bg-white text-red-600 flex items-center justify-center cursor-pointer"><i class="fa-brands fa-youtube text-lg"></i></button>
+                        <button type="button" data-logo-preset="wifi" title="Wi-Fi" class="qr-logo-btn w-10 h-10 rounded-xl border border-slate-200 bg-white text-sky-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-wifi"></i></button>
+                        <button type="button" data-logo-preset="upi" title="UPI" class="qr-logo-btn w-10 h-10 rounded-xl border border-slate-200 bg-white text-indigo-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-indian-rupee-sign"></i></button>
+                        <button type="button" data-logo-preset="map" title="Map Pin" class="qr-logo-btn w-10 h-10 rounded-xl border border-slate-200 bg-white text-orange-600 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-location-dot"></i></button>
+                        <label class="px-3.5 py-2 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/40 hover:bg-indigo-50 text-xs font-bold text-primary cursor-pointer inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-upload"></i> Upload Custom
+                            <input type="file" id="qr-logo-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden">
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Tip: Preset icons automatically match when you switch to WhatsApp, Instagram, YouTube, UPI, Wi-Fi, or Map.</p>
+                </div>
+
+                <!-- Tab: Options -->
+                <div data-cust-panel="options" class="qr-cust-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-2">
+                            <label for="qr-margin">Quiet Zone (Margin)</label>
+                            <span id="qr-margin-val" class="text-primary font-bold">12 px</span>
+                        </div>
+                        <input type="range" id="qr-margin" min="0" max="40" value="12" class="w-full accent-primary">
+                    </div>
+                    <div>
+                        <label for="qr-ecc" class="block text-xs font-semibold text-slate-600 mb-2">Error Correction</label>
+                        <select id="qr-ecc" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-700 outline-none focus:border-primary">
+                            <option value="L">L — Low (7%)</option>
+                            <option value="M">M — Medium (15%)</option>
+                            <option value="Q" selected>Q — Best with Logo (25%)</option>
+                            <option value="H">H — Maximum (30%)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- EXTREME RIGHT: Fixed Clean Preview & Download Card -->
+        <aside class="w-full lg:w-[324px] xl:w-[348px] shrink-0">
+            <div class="h-full bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_-8px_rgba(79,70,229,0.14)] p-5 flex flex-col justify-between gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Preview</span>
+                        <span id="qr-live-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Waiting
+                        </span>
+                    </div>
+
+                    <!-- Elevated QR Mockup Frame with Viewfinder Corners -->
+                    <div class="relative rounded-2xl bg-slate-50/80 border border-slate-200/70 p-4 flex items-center justify-center min-h-[250px]">
+                        <span class="qr-corner qr-corner-tl"></span>
+                        <span class="qr-corner qr-corner-tr"></span>
+                        <span class="qr-corner qr-corner-bl"></span>
+                        <span class="qr-corner qr-corner-br"></span>
+                        <div id="qr-preview-canvas" class="transition-opacity duration-200 opacity-20 bg-white rounded-xl p-1.5 shadow-sm"></div>
+                        <div id="qr-empty-hint" class="absolute inset-0 flex items-center justify-center pointer-events-none px-4 text-center">
+                            <span class="bg-white border border-slate-200/90 shadow-sm px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-slate-500">
+                                Enter details to generate QR
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Segmented Format + Size + Primary Actions -->
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-400 mb-1.5">
+                            <span>Format</span>
+                            <span id="qr-size-label" class="text-slate-600 font-bold">1000×1000 px</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl" id="qr-format-group">
+                            <button type="button" data-fmt="png" class="qr-pill-opt active py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">PNG</button>
+                            <button type="button" data-fmt="svg" class="qr-pill-opt py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">SVG</button>
+                            <button type="button" data-fmt="jpeg" class="qr-pill-opt py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">JPG</button>
+                            <button type="button" data-fmt="webp" class="qr-pill-opt py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">WEBP</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl" id="qr-size-group">
+                        <button type="button" data-sz="512" class="qr-pill-opt py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">512</button>
+                        <button type="button" data-sz="1000" class="qr-pill-opt active py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">1000</button>
+                        <button type="button" data-sz="1500" class="qr-pill-opt py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">1500</button>
+                        <button type="button" data-sz="2000" class="qr-pill-opt py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 cursor-pointer">2000</button>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" id="qr-download-btn" disabled
+                            class="flex-1 px-4 py-3 bg-gradient-to-r from-primary to-secondary hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold rounded-xl shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <i class="fa-solid fa-download text-xs"></i> Download QR
+                        </button>
+                        <button type="button" id="qr-copy-img-btn" disabled title="Copy QR Image"
+                            class="w-11 shrink-0 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 rounded-xl transition-colors flex items-center justify-center cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+</div>
+
+{% include 'partials/tool_seo_section.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/vendor/qr-code-styling.js') }}"></script>
+<script src="{{ url_for('static', filename='js/qr_code.js') }}"></script>
+{% endblock %}

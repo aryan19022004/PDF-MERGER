@@ -22,7 +22,7 @@
         <div class="w-20 h-20 mx-auto bg-teal-50 text-teal-500 rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm group-hover:scale-110 transition-transform duration-300">
             <i class="fa-solid fa-file-invoice"></i>
         </div>
-        <h3 class="text-2xl font-bold font-heading text-slate-800 mb-2">Choose Scanned PDF</h3>
+        <h2 class="text-2xl font-bold font-heading text-slate-800 mb-2">Choose Scanned PDF</h2>
         <p class="text-slate-500 font-medium">or drop file here</p>
         <input type="file" id="ocr-file-input" accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
     </div>
@@ -61,12 +61,12 @@
         </div>
 
         <div id="ocr-result-container" class="hidden">
-            <h4 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800 mb-4 pb-3 border-b border-slate-100 flex items-center justify-between">
                 <span><i class="fa-solid fa-align-left text-teal-500 mr-2"></i> Extracted Result</span>
                 <button type="button" id="copy-btn" class="text-sm px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors flex items-center gap-2">
                     <i class="fa-regular fa-copy"></i> Copy
                 </button>
-            </h4>
+            </h2>
             <textarea id="ocr-text-result" class="w-full h-[300px] p-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all resize-y" placeholder="Extracted text will appear here..."></textarea>
             
             <div class="flex justify-end mt-4">

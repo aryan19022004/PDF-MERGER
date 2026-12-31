@@ -11,6 +11,7 @@
     {% endif %}
     <meta name="robots" content="{% if seo and seo.noindex %}noindex, nofollow{% else %}index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1{% endif %}">
     <meta name="author" content="{{ site_name }}">
+    <meta name="application-name" content="{{ site_name }}">
     <meta name="theme-color" content="#4f46e5">
     <link rel="canonical" href="{{ canonical_url }}">
     <link rel="manifest" href="/site.webmanifest">
@@ -24,12 +25,14 @@
     <meta property="og:title" content="{{ seo.title if seo and seo.title else site_name }}">
     <meta property="og:description" content="{{ seo.description if seo and seo.description else '' }}">
     <meta property="og:image" content="{{ og_image_url }}">
+    <meta property="og:image:alt" content="{{ seo.name if seo and seo.name else site_name }} - Free Online PDF & QR Tools">
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ seo.title if seo and seo.title else site_name }}">
     <meta name="twitter:description" content="{{ seo.description if seo and seo.description else '' }}">
     <meta name="twitter:image" content="{{ og_image_url }}">
+    <meta name="twitter:image:alt" content="{{ seo.name if seo and seo.name else site_name }} - Free Online PDF & QR Tools">
 
     {% if seo_json_ld %}
     <script type="application/ld+json">{{ seo_json_ld|safe }}</script>
@@ -127,6 +130,34 @@
                         class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if request.path == '/' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Home</a>
                     <a href="/compress-pdf"
                         class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if 'compress-pdf' in request.path %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Compress</a>
+                    <div class="relative group ml-1">
+                        <button
+                            class="flex items-center gap-[6px] px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if 'qr-code' in request.path or 'qr-scanner' in request.path %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">
+                            QR Tools <i
+                                class="fa-solid fa-chevron-down text-[10px] pt-[2px] opacity-75 transition-transform duration-300 group-hover:-rotate-180"></i>
+                        </button>
+                        <div
+                            class="absolute left-0 top-full mt-1 w-[240px] bg-white rounded-2xl shadow-xl border border-slate-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-left translate-y-2 group-hover:translate-y-0 z-50">
+                            <div class="p-3 flex flex-col gap-1.5">
+                                <a href="/qr-code-generator"
+                                    class="flex items-center gap-3 p-3 rounded-xl hover:bg-indigo-50 group/item transition-colors">
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-indigo-50 text-primary flex items-center justify-center group-hover/item:bg-primary group-hover/item:text-white transition-colors">
+                                        <i class="fa-solid fa-qrcode"></i>
+                                    </div>
+                                    <span class="font-medium text-[14px] text-slate-700 group-hover/item:text-primary">QR Generator</span>
+                                </a>
+                                <a href="/qr-code-reader"
+                                    class="flex items-center gap-3 p-3 rounded-xl hover:bg-indigo-50 group/item transition-colors">
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover/item:bg-emerald-500 group-hover/item:text-white transition-colors">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </div>
+                                    <span class="font-medium text-[14px] text-slate-700 group-hover/item:text-primary">QR Reader / Scan</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                     <a href="/edit"
                         class="px-3 py-2 rounded-lg font-medium text-[15px] transition-colors {% if request.path == '/edit' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:text-primary hover:bg-slate-50{% endif %}">Edit</a>
                     <a href="/merge"
@@ -380,6 +411,10 @@
                     class="block px-4 py-3 rounded-xl font-medium {% if request.path == '/' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Home</a>
                 <a href="/compress-pdf"
                     class="block px-4 py-3 rounded-xl font-medium {% if 'compress-pdf' in request.path %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Compress PDF</a>
+                <a href="/qr-code-generator"
+                    class="block px-4 py-3 rounded-xl font-medium {% if request.path == '/qr-code-generator' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">QR Code Generator</a>
+                <a href="/qr-code-reader"
+                    class="block px-4 py-3 rounded-xl font-medium {% if request.path in ['/qr-code-reader', '/qr-scanner'] %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">QR Code Reader / Scanner</a>
                 <a href="/edit"
                     class="block px-4 py-3 rounded-xl font-medium {% if request.path == '/edit' %}text-primary bg-indigo-50{% else %}text-slate-600 hover:bg-slate-50{% endif %}">Edit PDF</a>
                 <a href="/merge"
@@ -516,6 +551,10 @@
                     <h3 class="text-sm font-bold uppercase tracking-wider text-white mb-4">Popular Tools</h3>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         <li><a href="/compress-pdf" class="hover:text-white transition-colors">Compress PDF (Exact KB)</a></li>
+                        <li><a href="/qr-code-generator" class="hover:text-white transition-colors">QR Code Generator</a></li>
+                        <li><a href="/qr-code-reader" class="hover:text-white transition-colors">QR Code Reader &amp; Scanner</a></li>
+                        <li><a href="/whatsapp-qr-code-generator" class="hover:text-white transition-colors">WhatsApp QR Code</a></li>
+                        <li><a href="/upi-qr-code-generator" class="hover:text-white transition-colors">UPI QR Code</a></li>
                         <li><a href="/edit" class="hover:text-white transition-colors">Edit PDF</a></li>
                         <li><a href="/merge" class="hover:text-white transition-colors">Merge PDF</a></li>
                         <li><a href="/split" class="hover:text-white transition-colors">Split PDF</a></li>

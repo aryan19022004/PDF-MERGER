@@ -1,36 +1,35 @@
 """Centralized SEO metadata, FAQs, How-To guides, and internal links for DocBind."""
 
 HOME_SEO = {
-    'title': 'DocBind - Free Online PDF Tools | Merge, Split, Convert & Protect PDF',
+    'title': 'DocBind - Free PDF Tools & QR Code Generator Online',
     'description': (
-        'Use DocBind to merge PDF, split PDF, convert PDF to Word, Excel, PPT, JPG, '
-        'run OCR, add watermarks, page numbers, and protect PDFs online for free. '
-        'Fast, private, no sign-up required.'
+        'Free online PDF toolkit and QR code generator. Compress PDF to exact KB, '
+        'print ID cards on A4, merge, split, convert, e-sign PDFs, and make custom QR codes.'
     ),
     'keywords': (
-        'free pdf tools, online pdf toolkit, merge pdf, split pdf, pdf to word, word to pdf, '
-        'pdf to excel, excel to pdf, pdf to ppt, ppt to pdf, pdf to jpg, jpg to pdf, '
-        'protect pdf, unlock pdf, pdf watermark, add page numbers to pdf, pdf ocr, '
-        'rearrange pdf pages, remove pdf pages, add pages to pdf, ilovepdf alternative, smallpdf alternative'
+        'free pdf tools, online pdf toolkit, free qr code generator, compress pdf to 100kb, '
+        'id card to a4 pdf, whatsapp qr code generator, upi qr code generator, merge pdf, split pdf, '
+        'pdf to word, word to pdf, pdf to excel, excel to pdf, pdf to jpg, jpg to pdf, '
+        'sign pdf free, edit pdf online, protect pdf, unlock pdf, pdf ocr, ilovepdf alternative'
     ),
-    'name': 'DocBind PDF Toolkit',
+    'name': 'DocBind PDF & QR Toolkit',
     'noindex': False,
     'faqs': [
         (
             'Is DocBind completely free to use?',
-            'Yes. All 23 PDF utilities—including Merge PDF, Split PDF, PDF to Word, PDF to Excel, PDF to JPG, OCR, Watermark, Page Numbers, and Password Protection—are free to use with no sign-up or hidden fees.',
+            'Yes. All 25 PDF tools and our custom QR Code Generator (URL, WhatsApp, Instagram, YouTube, UPI, Wi-Fi, Image, PDF, Maps & Google Forms) are 100% free with no sign-up or watermarks.',
         ),
         (
             'Are my uploaded PDF files stored on your server?',
-            'No. Server-side uploads are processed in memory or isolated temporary folders and automatically deleted right after your download finishes. Tools like Excel to PDF and OCR run directly in your browser.',
+            'No. PDF tools process files in memory or isolated temporary folders deleted automatically after download. OCR, Wi-Fi QR, UPI QR, and most QR types run directly in your browser.',
         ),
         (
             'What is the maximum file size supported?',
             'You can upload files up to 16 MB per request. For larger PDFs, split the document into smaller parts first using our free Split PDF tool.',
         ),
         (
-            'Can I merge or convert password-protected PDFs?',
-            'Encrypted PDFs must be unlocked first using our Unlock PDF tool (with the valid password) before running merge, split, or conversion tools.',
+            'Can I create custom QR codes with logos and colors?',
+            'Yes. Our free QR Code Generator lets you pick dot patterns, corner shapes, colors, gradients, and center logos, then download high-resolution PNG, SVG, JPEG, or WEBP up to 2000×2000 px.',
         ),
     ],
 }
@@ -76,8 +75,8 @@ STATIC_PAGE_SEO = {
 TOOLS_SEO = {
     '/compress-pdf': {
         'name': 'Compress PDF to Exact KB',
-        'title': 'Compress PDF to Exact KB Online Free (50KB, 100KB, 200KB, 500KB) | DocBind',
-        'description': 'Compress PDF to an exact target size (50KB, 100KB, 200KB, 500KB, or custom KB) online for free. Smart multi-pass compression keeps text sharp—no sign-up, no watermark.',
+        'title': 'Compress PDF to Exact KB Free (50KB, 100KB, 200KB) | DocBind',
+        'description': 'Compress PDF to 50KB, 100KB, 200KB, 500KB or custom KB online free. Smart compression keeps text sharp for exam & govt forms—no watermark.',
         'keywords': 'compress pdf, compress pdf to 100kb, compress pdf to 200kb, compress pdf to 50kb, compress pdf to 500kb, reduce pdf size exact kb, pdf compressor online free, shrink pdf file size, compress pdf for govt form, compress pdf without losing quality',
         'category': 'UtilitiesApplication',
         'how_to': [
@@ -101,7 +100,7 @@ TOOLS_SEO = {
     },
     '/compress-pdf-to-50kb': {
         'name': 'Compress PDF to 50KB',
-        'title': 'Compress PDF to 50KB Online Free - Reduce PDF Under 50KB | DocBind',
+        'title': 'Compress PDF to 50KB Online Free | DocBind',
         'description': 'Compress PDF under 50KB online for free for govt forms, signatures, certificates, and online portals. Fast, private, no sign-up, no watermark.',
         'keywords': 'compress pdf to 50kb, reduce pdf size to 50kb, pdf under 50kb online free, compress pdf below 50kb, ssc pdf compressor 50kb, signature pdf under 50kb',
         'category': 'UtilitiesApplication',
@@ -125,7 +124,7 @@ TOOLS_SEO = {
     },
     '/compress-pdf-to-100kb': {
         'name': 'Compress PDF to 100KB',
-        'title': 'Compress PDF to 100KB Online Free - Reduce PDF Under 100KB | DocBind',
+        'title': 'Compress PDF to 100KB Online Free | DocBind',
         'description': 'Reduce PDF size under 100KB online for free. Ideal for SSC, UPSC, IBPS, NEET, PAN, passport, and college admission portals. Instant, private, no watermark.',
         'keywords': 'compress pdf to 100kb, reduce pdf size under 100kb, pdf compressor 100kb online free, ssc pdf 100kb, upsc pdf compress 100kb, marksheet pdf under 100kb, govt job form pdf compressor',
         'category': 'UtilitiesApplication',
@@ -149,7 +148,7 @@ TOOLS_SEO = {
     },
     '/compress-pdf-to-200kb': {
         'name': 'Compress PDF to 200KB',
-        'title': 'Compress PDF to 200KB Online Free - Reduce PDF Under 200KB | DocBind',
+        'title': 'Compress PDF to 200KB Online Free | DocBind',
         'description': 'Compress PDF files under 200KB online for free. Great for resumes, cover letters, job portals, university forms, and email uploads with crisp text quality.',
         'keywords': 'compress pdf to 200kb, reduce pdf size under 200kb, resume pdf compress 200kb, pdf compressor 200kb online free, compress pdf below 200kb, job portal pdf compressor',
         'category': 'UtilitiesApplication',
@@ -173,7 +172,7 @@ TOOLS_SEO = {
     },
     '/compress-pdf-to-500kb': {
         'name': 'Compress PDF to 500KB',
-        'title': 'Compress PDF to 500KB Online Free - Reduce PDF Under 500KB | DocBind',
+        'title': 'Compress PDF to 500KB Online Free | DocBind',
         'description': 'Reduce large PDF files under 500KB online for free while keeping crisp readability. Ideal for official applications, reports, and email attachments.',
         'keywords': 'compress pdf to 500kb, reduce pdf size under 500kb, pdf compressor 500kb online free, shrink pdf below 500kb, email pdf compressor',
         'category': 'UtilitiesApplication',
@@ -197,8 +196,8 @@ TOOLS_SEO = {
     },
     '/id-card-to-pdf': {
         'name': 'ID Card Front & Back to A4 PDF',
-        'title': 'ID Card Front and Back to Single A4 PDF Free - Aadhaar, PAN, Voter ID | DocBind',
-        'description': 'Combine front and back of any ID card (Aadhaar, PAN, Voter ID, Driving License, College ID) onto a single print-ready A4 PDF online for free. Rotate, label, B&W mode, no watermark.',
+        'title': 'ID Card Front & Back to A4 PDF Free (Aadhaar, PAN) | DocBind',
+        'description': 'Put front & back of Aadhaar, PAN, Voter ID or DL on one print-ready A4 PDF free. Rotate, cut border, B&W photocopy mode — no watermark.',
         'keywords': 'id card front and back to single a4 pdf, aadhaar card front back one page pdf, pan card print pdf, voter id front back a4 pdf, driving license pdf merge single page, id card pdf maker online free, cyber cafe id card print tool',
         'category': 'UtilitiesApplication',
         'how_to': [
@@ -223,7 +222,7 @@ TOOLS_SEO = {
     '/sign-pdf': {
         'name': 'Sign PDF (e-Sign)',
         'title': 'Sign PDF Online Free - Draw, Type or Upload Signature | DocBind',
-        'description': 'e-Sign PDF documents online for free. Draw your signature, type a stylish signature, or upload a signature photo (auto transparent background), place it anywhere, and download without watermark.',
+        'description': 'e-Sign PDF online free. Draw, type, or upload a signature photo (auto removes white background), place anywhere & download watermark-free.',
         'keywords': 'sign pdf online free, e-sign pdf free, draw signature on pdf, add signature to pdf, upload signature pdf, transparent signature pdf, sign contract pdf without watermark, electronic signature tool free',
         'category': 'UtilitiesApplication',
         'how_to': [
@@ -248,7 +247,7 @@ TOOLS_SEO = {
     '/edit': {
         'name': 'Edit PDF',
         'title': 'Edit PDF Online Free - Preserve Font, Size & Design | DocBind',
-        'description': 'Edit PDF text online for free while preserving original page size, font style, colors, backgrounds, and images. Add, move, restyle, or delete text with no watermark.',
+        'description': 'Edit PDF text online free while preserving original fonts, colors, layout & images. Add, move, restyle, or delete text with no watermark.',
         'keywords': 'edit pdf online free, pdf editor without watermark, edit text in pdf, modify pdf online, change text in pdf preserve design, free pdf editor no sign up, add text to pdf',
         'category': 'UtilitiesApplication',
         'how_to': [
@@ -273,7 +272,7 @@ TOOLS_SEO = {
     '/merge': {
         'name': 'Merge PDF',
         'title': 'Merge PDF Online Free - Combine Multiple PDF Files | DocBind',
-        'description': 'Merge PDF files online for free in seconds. Combine multiple PDFs in any order, pick custom page ranges like 1-3, 5, drag to reorder, and download instantly without sign-up.',
+        'description': 'Merge PDF files online free in seconds. Combine PDFs in any order, pick custom page ranges, drag to reorder & download with no sign-up.',
         'keywords': 'merge pdf, combine pdf, join pdf files, merge pdf online free, pdf merger, combine multiple pdfs into one, pdf binder, merge pdf pages, merge pdf without watermark, free pdf combiner',
         'category': 'UtilitiesApplication',
         'how_to': [
@@ -298,7 +297,7 @@ TOOLS_SEO = {
     '/split': {
         'name': 'Split PDF',
         'title': 'Split PDF Online Free - Extract Pages from PDF | DocBind',
-        'description': 'Split PDF files online for free. Extract specific pages or ranges (1-4, 7) or separate every page into individual PDFs in a ZIP download. Fast, secure, no sign-up.',
+        'description': 'Split PDF online free. Extract specific pages or ranges (1-4, 7) or split every page into separate PDFs in a ZIP. Fast & no sign-up.',
         'keywords': 'split pdf, split pdf online free, extract pdf pages, separate pdf pages, pdf splitter, divide pdf, split pdf by page range, cut pdf pages, break pdf into single pages, free pdf extractor',
         'category': 'UtilitiesApplication',
         'how_to': [
@@ -514,7 +513,7 @@ TOOLS_SEO = {
     },
     '/word-to-pdf': {
         'name': 'Word to PDF',
-        'title': 'Word to PDF Converter Online Free - DOC & DOCX to PDF | DocBind',
+        'title': 'Word to PDF Converter Free - DOC & DOCX to PDF | DocBind',
         'description': 'Convert Word documents (DOC, DOCX) to crisp, print-ready PDF files online for free. Preserve fonts, layout, and formatting for easy sharing.',
         'keywords': 'word to pdf, docx to pdf converter online free, doc to pdf, convert word document to pdf, save word as pdf online, resume word to pdf free',
         'category': 'UtilitiesApplication',
@@ -538,7 +537,7 @@ TOOLS_SEO = {
     },
     '/pdf-to-excel': {
         'name': 'PDF to Excel',
-        'title': 'PDF to Excel Converter Online Free - Extract Tables to XLSX | DocBind',
+        'title': 'PDF to Excel Converter Free - Tables to XLSX | DocBind',
         'description': 'Convert PDF tables to editable Excel (.xlsx) spreadsheets online for free. Automatically detects tables across pages and exports clean sheets.',
         'keywords': 'pdf to excel, pdf to xlsx converter online free, extract tables from pdf to excel, convert bank statement pdf to excel, pdf table extractor, pdf to spreadsheet',
         'category': 'UtilitiesApplication',
@@ -562,7 +561,7 @@ TOOLS_SEO = {
     },
     '/excel-to-pdf': {
         'name': 'Excel to PDF',
-        'title': 'Excel to PDF Converter Online Free - XLSX, XLS & CSV to PDF | DocBind',
+        'title': 'Excel to PDF Converter Free - XLSX/CSV to PDF | DocBind',
         'description': 'Convert Excel spreadsheets (.xlsx, .xls, .csv) to clean PDF tables online for free right inside your browser. Choose landscape or portrait and table style.',
         'keywords': 'excel to pdf, xlsx to pdf converter online free, xls to pdf, csv to pdf, convert spreadsheet to pdf, excel table to pdf landscape',
         'category': 'UtilitiesApplication',
@@ -586,7 +585,7 @@ TOOLS_SEO = {
     },
     '/pdf-to-ppt': {
         'name': 'PDF to PPT',
-        'title': 'PDF to PPT Converter Online Free - PDF to PowerPoint (PPTX) | DocBind',
+        'title': 'PDF to PPT Converter Free - PDF to PPTX | DocBind',
         'description': 'Convert PDF pages into PowerPoint (PPTX) slides online for free. Turn reports and handouts into crisp presentation slides in seconds.',
         'keywords': 'pdf to ppt, pdf to pptx converter online free, convert pdf to powerpoint, turn pdf into slides, pdf to presentation free',
         'category': 'UtilitiesApplication',
@@ -610,7 +609,7 @@ TOOLS_SEO = {
     },
     '/ppt-to-pdf': {
         'name': 'PPT to PDF',
-        'title': 'PPT to PDF Converter Online Free - PowerPoint PPTX to PDF | DocBind',
+        'title': 'PPT to PDF Converter Free - PPTX to PDF | DocBind',
         'description': 'Convert PowerPoint presentations (PPT, PPTX) to PDF online for free. Lock slide layouts and fonts so decks look sharp on any device.',
         'keywords': 'ppt to pdf, pptx to pdf converter online free, convert powerpoint to pdf, slides to pdf free, save ppt as pdf online',
         'category': 'UtilitiesApplication',
@@ -634,7 +633,7 @@ TOOLS_SEO = {
     },
     '/pdf-to-jpg': {
         'name': 'PDF to JPG',
-        'title': 'PDF to JPG Converter Online Free - Convert PDF Pages to Images | DocBind',
+        'title': 'PDF to JPG Converter Free - Pages to Images | DocBind',
         'description': 'Convert every PDF page to high-quality JPG images online for free. Fast 2x resolution rendering with instant ZIP download—no sign-up needed.',
         'keywords': 'pdf to jpg, pdf to jpeg converter online free, convert pdf to image, pdf page to jpg high quality, save pdf as jpg, extract images from pdf pages',
         'category': 'UtilitiesApplication',
@@ -658,7 +657,7 @@ TOOLS_SEO = {
     },
     '/jpg-to-pdf': {
         'name': 'JPG to PDF',
-        'title': 'JPG to PDF Converter Online Free - Images (PNG, JPG) to PDF | DocBind',
+        'title': 'JPG to PDF Converter Free - Images to PDF | DocBind',
         'description': 'Convert JPG, JPEG, PNG, and TIFF images to a single PDF online for free. Combine photos, notes, and receipts into one clean document in seconds.',
         'keywords': 'jpg to pdf, jpeg to pdf converter online free, png to pdf, image to pdf, convert photo to pdf, combine images into one pdf, tiff to pdf free',
         'category': 'UtilitiesApplication',
@@ -706,7 +705,7 @@ TOOLS_SEO = {
     },
     '/ocr-to-pdf': {
         'name': 'OCR Image to PDF',
-        'title': 'OCR Image to PDF Online Free - Convert Scanned Image to PDF | DocBind',
+        'title': 'OCR Image to PDF Free - Scanned Photo to PDF | DocBind',
         'description': 'Run OCR on JPG or PNG images directly in your browser and generate a clean, selectable text PDF for free. Private client-side processing.',
         'keywords': 'ocr image to pdf, image to searchable pdf online free, jpg to text pdf, scanned photo to pdf ocr, png ocr to pdf, browser ocr pdf generator',
         'category': 'UtilitiesApplication',
@@ -727,6 +726,242 @@ TOOLS_SEO = {
             ('What if I just want plain text instead of a PDF?', 'Use our PDF to OCR tool for PDFs or copy text from scanned documents directly.'),
         ],
         'related': [('/pdf-to-ocr', 'PDF to OCR'), ('/jpg-to-pdf', 'JPG to PDF'), ('/pdf-to-word', 'PDF to Word'), ('/protect-pdf', 'Protect PDF')],
+    },
+    '/qr-code-reader': {
+        'name': 'Free QR Code Reader & Scanner',
+        'title': 'Free QR Code Reader & Scanner (Image, PDF) | DocBind',
+        'description': 'Scan or upload any QR code image, PDF, or screenshot online free. Instantly extract URLs, WhatsApp numbers, UPI IDs, Wi-Fi passwords & vCards.',
+        'keywords': 'qr code reader online, qr code scanner free, scan qr from image, read qr code from screenshot, pdf qr code scanner, decode upi qr code, wifi qr reader online, webcam qr scanner',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Upload a QR code image (JPG, PNG, WEBP, GIF, BMP), upload a PDF containing a QR code, or press Ctrl+V to paste a screenshot.',
+            'Or switch to the Live Camera tab to scan any QR code using your webcam or phone camera.',
+            'DocBind decodes the QR code 100% locally inside your browser without uploading your image.',
+            'View clean extracted details (URL, WhatsApp number & message, UPI ID & amount, Wi-Fi SSID & password, vCard contact) and copy or open in one click.',
+        ],
+        'features': [
+            ('Image, PDF, Paste & Camera', 'Scan QR codes from uploaded photos, multi-page PDFs, clipboard screenshots (Ctrl+V), or live webcam.'),
+            ('Smart Field Extraction', 'Automatically parses UPI IDs, Wi-Fi passwords, WhatsApp chats, vCards (.vcf download), emails, phone numbers, maps & links.'),
+            ('100% Browser-Side Privacy', 'Decoded entirely on your device using jsQR and PDF.js—your QR images never touch any server.'),
+        ],
+        'faqs': [
+            ('Can I read a QR code from a screenshot or photo?', 'Yes. Drag and drop any image file, select it from your device, or simply press Ctrl+V to paste a screenshot directly onto the page.'),
+            ('Does the QR Code Reader work with PDF files?', 'Yes. Upload a PDF up to 5 pages and DocBind automatically renders and scans the pages to detect and decode any embedded QR code.'),
+            ('Are my QR images or Wi-Fi passwords uploaded to your server?', 'No. All scanning and decoding happen locally inside your browser for complete privacy.'),
+            ('Can it decode UPI payment and Wi-Fi QR codes?', 'Yes. It extracts UPI ID, payee name, amount, and notes—and for Wi-Fi QR codes it reveals the network name (SSID) and password with a one-click Copy button.'),
+        ],
+        'related': [('/qr-code-generator', 'QR Code Generator'), ('/upi-qr-code-generator', 'UPI QR Generator'), ('/wifi-qr-code-generator', 'Wi-Fi QR Generator'), ('/whatsapp-qr-code-generator', 'WhatsApp QR')],
+    },
+    '/qr-code-generator': {
+        'name': 'Free QR Code Generator',
+        'title': 'Free QR Code Generator Online (PNG, SVG & Logo) | DocBind',
+        'description': 'Create free custom QR codes for URL, WhatsApp, Instagram, YouTube, UPI, Wi-Fi, Maps, Google Forms, Image & PDF. Add logo & download PNG/SVG.',
+        'keywords': 'free qr code generator, qr code maker online, custom qr code with logo, qr code generator png svg, create qr code free, static qr code generator, qr generator india, qr code without sign up',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Select the QR code type from the top bar (URL, WhatsApp, Instagram, YouTube, Image, PDF, Map, Google Forms, UPI, Wi-Fi & more).',
+            'Fill in your content—for Image or PDF you can either upload a file directly or paste a permanent share link.',
+            'Customize colors, gradients, dot patterns, corner style, error correction, and add a center logo if you like.',
+            'Choose your format (PNG, SVG, JPEG, WEBP) and size (up to 2000×2000 px), then click Download QR Code.',
+        ],
+        'features': [
+            ('15+ QR Code Types', 'Generate QR codes for URLs, WhatsApp, Instagram, YouTube, UPI, Wi-Fi, Maps, Google Forms, Images, PDFs, Email, Phone, SMS & vCard.'),
+            ('Custom Design & Logo', 'Pick preset themes, gradients, dot shapes, corner styles, and upload your own brand logo with zero watermarks.'),
+            ('Print-Ready PNG & SVG', 'Download crisp vector SVG or high-res PNG/JPEG/WEBP up to 2000×2000 px directly in your browser.'),
+        ],
+        'faqs': [
+            ('Is DocBind QR Code Generator really free with no expiration?', 'Yes. Static QR codes (URL, WhatsApp, Instagram, YouTube, UPI, Wi-Fi, Text, Maps, Forms, vCard) never expire and have unlimited scans with zero watermark or login.'),
+            ('Can I add a logo and customize QR code colors?', 'Yes. Open step 2 (Customize QR Design) to change dot patterns, colors, gradients, corner styles, and add a preset icon or your own logo image.'),
+            ('How do Image and PDF QR codes work?', 'You can paste a permanent link (like Google Drive or a website URL) or upload an image/PDF directly to generate a temporary 7-day DocBind viewer QR link.'),
+            ('Which format is best for printing posters or banners?', 'Choose SVG (vector) for crisp printing at any size, or PNG at 1500×1500 or 2000×2000 px for menus, flyers, and business cards.'),
+        ],
+        'related': [('/whatsapp-qr-code-generator', 'WhatsApp QR'), ('/upi-qr-code-generator', 'UPI QR'), ('/instagram-qr-code-generator', 'Instagram QR'), ('/pdf-to-qr-code', 'PDF to QR')],
+    },
+    '/whatsapp-qr-code-generator': {
+        'name': 'WhatsApp QR Code Generator',
+        'title': 'WhatsApp QR Code Generator Free (With Message) | DocBind',
+        'description': 'Create a free WhatsApp QR code with country code, phone number, and pre-filled message. Download high-res PNG or SVG with WhatsApp logo.',
+        'keywords': 'whatsapp qr code generator, create whatsapp qr code free, wa.me qr generator, whatsapp chat qr with message, business whatsapp qr code',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Choose your country code (India +91 pre-selected) and enter your WhatsApp phone number.',
+            'Optionally add a pre-filled welcome message so customers can message you in one tap.',
+            'Customize the QR color (try the WhatsApp green preset) and add the WhatsApp center icon.',
+            'Download your crisp PNG or SVG WhatsApp QR code and print or share it anywhere.',
+        ],
+        'features': [
+            ('Instant Click-to-Chat', 'Generates a clean official wa.me link that opens WhatsApp chat immediately after scanning.'),
+            ('Pre-Filled Message Support', 'Save customers time by pre-filling inquiry text, order ID, or greeting messages.'),
+            ('Logo & High-Res Export', 'Add the WhatsApp logo in the center and export up to 2000×2000 px PNG or scalable SVG.'),
+        ],
+        'faqs': [
+            ('Does a WhatsApp QR code expire?', 'No. It uses a static official wa.me link encoded directly into the QR pattern—it never expires and requires no subscription.'),
+            ('Is my phone number stored on DocBind servers?', 'No. The WhatsApp QR code is generated 100% inside your browser.'),
+            ('Can I use this for WhatsApp Business?', 'Yes. Enter your WhatsApp Business number the same way as a regular number.'),
+        ],
+        'related': [('/qr-code-generator', 'All QR Types'), ('/upi-qr-code-generator', 'UPI QR'), ('/instagram-qr-code-generator', 'Instagram QR'), ('/youtube-qr-code-generator', 'YouTube QR')],
+    },
+    '/instagram-qr-code-generator': {
+        'name': 'Instagram QR Code Generator',
+        'title': 'Instagram QR Code Generator Free (Profile & Reels) | DocBind',
+        'description': 'Generate a custom Instagram QR code from your @username, profile link, post, or Reel URL. Add the Instagram icon and download PNG/SVG free.',
+        'keywords': 'instagram qr code generator, ig qr code maker free, instagram profile qr code, instagram reel qr generator, custom instagram qr with logo',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Type your Instagram @username or paste any profile, post, or Reel URL.',
+            'Pick the Insta color gradient preset and optionally click the Instagram logo icon.',
+            'Verify your live QR preview on the right panel.',
+            'Download in PNG, SVG, JPEG, or WEBP up to 2000×2000 px for posters, cards, or packaging.',
+        ],
+        'features': [
+            ('Username or Full Link', 'Just type @yourusername—no need to copy the full URL manually.'),
+            ('Gradient & Icon Presets', 'Match Instagram branding in one click with gradient colors and the built-in IG logo.'),
+            ('Zero Watermark', 'Download print-ready QR codes free with no sign-up.'),
+        ],
+        'faqs': [
+            ('Can I create a QR code for a specific Reel or post?', 'Yes. Paste the full Instagram post or Reel link into the input box to generate a direct QR code.'),
+            ('Will my Instagram QR code stay active forever?', 'Yes. As long as your Instagram username or link stays the same, this static QR never expires.'),
+        ],
+        'related': [('/youtube-qr-code-generator', 'YouTube QR'), ('/whatsapp-qr-code-generator', 'WhatsApp QR'), ('/qr-code-generator', 'All QR Types'), ('/google-form-qr-code-generator', 'Google Form QR')],
+    },
+    '/youtube-qr-code-generator': {
+        'name': 'YouTube QR Code Generator',
+        'title': 'YouTube QR Code Generator Free (Channel & Shorts) | DocBind',
+        'description': 'Turn your YouTube channel, @handle, video, or Shorts link into a custom QR code free. Add YouTube logo and export high-res PNG or SVG.',
+        'keywords': 'youtube qr code generator, youtube channel qr code free, youtube video qr maker, youtube shorts qr code, custom youtube qr with logo',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Paste your YouTube channel, video, playlist, Shorts link, or type your @handle.',
+            'Choose the YouTube red preset and optional center YouTube icon.',
+            'Preview the live QR code and adjust dot style or size if needed.',
+            'Download high-resolution PNG or vector SVG for flyers, slides, and thumbnails.',
+        ],
+        'features': [
+            ('Channel, Video & Shorts', 'Works with youtube.com, youtu.be, Shorts, playlists, and @handles.'),
+            ('Built-In YouTube Branding', 'Apply red theme colors and the YouTube icon in one click.'),
+            ('100% Free & Static', 'Never expires, unlimited scans, zero account required.'),
+        ],
+        'faqs': [
+            ('Can I link directly to a specific timestamp or video?', 'Yes. Copy the exact video share link from YouTube and paste it right into the box.'),
+            ('Is it safe to print on banners or college posters?', 'Yes. Export as SVG or 2000×2000 px PNG for sharp scanning from a distance.'),
+        ],
+        'related': [('/instagram-qr-code-generator', 'Instagram QR'), ('/whatsapp-qr-code-generator', 'WhatsApp QR'), ('/qr-code-generator', 'All QR Types'), ('/image-to-qr-code', 'Image to QR')],
+    },
+    '/upi-qr-code-generator': {
+        'name': 'UPI QR Code Generator',
+        'title': 'Free UPI QR Code Generator (GPay, PhonePe, Paytm) | DocBind',
+        'description': 'Create a free UPI payment QR code with UPI ID, payee name, and optional fixed amount. Works with Google Pay, PhonePe, Paytm & BHIM.',
+        'keywords': 'upi qr code generator free, gpay qr code maker, phonepe qr generator, paytm upi qr online, fixed amount upi qr code generator, bhim upi qr',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Enter your valid UPI ID (e.g. name@okaxis, shop@ybl, mobile@paytm).',
+            'Add your shop or payee name, and optionally enter a fixed INR amount and payment note.',
+            'Customize colors and add the Rupee (₹) center icon for clear branding.',
+            'Download PNG or SVG and print cleanly for your shop counter, invoice, or cyber cafe desk.',
+        ],
+        'features': [
+            ('Works on All UPI Apps', 'Uses the standard NPCI upi://pay format compatible with GPay, PhonePe, Paytm & BHIM.'),
+            ('Optional Fixed Amount', 'Lock an exact invoice or product amount right into the QR code.'),
+            ('100% Client-Side Privacy', 'Your UPI ID and details stay in your browser and are never sent to our server.'),
+        ],
+        'faqs': [
+            ('Does DocBind charge any fee or commission on UPI payments?', 'No. Payments go straight from the customer’s UPI app to your bank account using the standard UPI URI.'),
+            ('Is my UPI ID uploaded or saved anywhere?', 'No. The QR code is generated locally inside your browser.'),
+            ('Always test before printing!', 'Scan your downloaded QR with any UPI app once to verify your payee name before printing in bulk.'),
+        ],
+        'related': [('/whatsapp-qr-code-generator', 'WhatsApp QR'), ('/wifi-qr-code-generator', 'Wi-Fi QR'), ('/qr-code-generator', 'All QR Types'), ('/id-card-to-pdf', 'ID Card to A4')],
+    },
+    '/wifi-qr-code-generator': {
+        'name': 'Wi-Fi QR Code Generator',
+        'title': 'Free Wi-Fi QR Code Generator (WPA/WPA2/Open) | DocBind',
+        'description': 'Create a free Wi-Fi QR code so guests connect instantly without typing passwords. Private client-side generation with PNG & SVG export.',
+        'keywords': 'wifi qr code generator free, create wifi qr code, share wifi password qr, cafe wifi qr maker, wpa2 wifi qr generator',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Enter your exact Wi-Fi network name (SSID) and select your security type (WPA/WPA2/WPA3, WEP, or Open).',
+            'Type your Wi-Fi password and check Hidden Network if your SSID is hidden.',
+            'Optional: add the blue Wi-Fi center logo so guests recognize it instantly.',
+            'Download as PNG or SVG to print for your home, cafe, hotel, or office desk.',
+        ],
+        'features': [
+            ('Private Browser Processing', 'Your Wi-Fi password never leaves your device or touches any server.'),
+            ('Works on Android & iPhone', 'Modern iOS and Android camera apps join Wi-Fi automatically on scan.'),
+            ('Print-Ready Output', 'Export crisp vector SVG or 2000×2000 px PNG for table tents and walls.'),
+        ],
+        'faqs': [
+            ('Is it safe to type my Wi-Fi password here?', 'Yes. Everything runs locally in JavaScript—nothing is uploaded or logged.'),
+            ('Does it work for hidden Wi-Fi networks?', 'Yes. Tick the Hidden Network checkbox before downloading.'),
+        ],
+        'related': [('/upi-qr-code-generator', 'UPI QR'), ('/qr-code-generator', 'All QR Types'), ('/whatsapp-qr-code-generator', 'WhatsApp QR'), ('/pdf-to-qr-code', 'PDF to QR')],
+    },
+    '/image-to-qr-code': {
+        'name': 'Image to QR Code Generator',
+        'title': 'Image to QR Code Generator Free (Upload JPG/PNG) | DocBind',
+        'description': 'Convert any JPG, PNG, or WEBP image into a scannable QR code free. Upload your photo directly or paste a permanent image URL.',
+        'keywords': 'image to qr code generator, photo to qr code free, convert jpg to qr code, png to qr code online, picture qr code maker',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Choose Upload Image to upload a JPG, PNG, or WEBP file (up to 16 MB), or switch to Paste Image URL.',
+            'DocBind instantly generates a mobile-friendly viewer link and converts it into a live QR code.',
+            'Customize colors, dot pattern, or center logo on step 2.',
+            'Download your QR code as PNG, SVG, JPEG, or WEBP.',
+        ],
+        'features': [
+            ('Upload or Direct URL', 'Upload photos directly for quick sharing or paste a permanent Google Drive / web image link.'),
+            ('Clean Mobile Viewer', 'Scanning opens a crisp, fast-loading preview with a one-tap Download button.'),
+            ('No Account Required', 'Generate and download photo QR codes instantly with zero watermarks.'),
+        ],
+        'faqs': [
+            ('How long do uploaded images stay active?', 'Uploaded images stay available for 7 days and are then automatically deleted for privacy. For a permanent QR code, paste a permanent Google Drive or website image URL.'),
+            ('What image formats are supported?', 'JPG, JPEG, PNG, and WEBP images up to 16 MB are supported.'),
+        ],
+        'related': [('/pdf-to-qr-code', 'PDF to QR'), ('/qr-code-generator', 'All QR Types'), ('/jpg-to-pdf', 'JPG to PDF'), ('/compress-pdf', 'Compress PDF')],
+    },
+    '/pdf-to-qr-code': {
+        'name': 'PDF to QR Code Generator',
+        'title': 'PDF to QR Code Generator Free (Menus & Brochures) | DocBind',
+        'description': 'Convert any PDF menu, brochure, resume, or notes into a scannable QR code free. Upload PDF directly or paste a Google Drive link.',
+        'keywords': 'pdf to qr code generator free, convert pdf to qr code, menu pdf qr maker, brochure qr code online, share pdf with qr code',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Upload your PDF file (up to 16 MB) or switch to Paste PDF Link for Google Drive/Dropbox URLs.',
+            'Preview the generated scannable QR code on the right panel.',
+            'Customize dot styles, brand colors, or add your own center logo.',
+            'Download your print-ready PNG or SVG QR code for flyers, menus, resumes, or classrooms.',
+        ],
+        'features': [
+            ('Ideal for Menus & Resumes', 'Turn restaurant menus, brochures, exam notes, and resumes into scannable codes.'),
+            ('Compress First If Needed', 'Pair with DocBind Exact KB Compressor to make your PDF load blazingly fast on mobile.'),
+            ('Free & No Watermark', 'Export crisp print-ready QR codes in PNG, SVG, JPEG, or WEBP.'),
+        ],
+        'faqs': [
+            ('How long does an uploaded PDF QR code work?', 'Directly uploaded PDFs stay live for 7 days. For a permanent QR code that never expires, paste a public Google Drive, Dropbox, or website PDF link.'),
+            ('Can scanners download the PDF on their phone?', 'Yes. Scanning opens a clean DocBind viewer page with an embedded preview and Download button.'),
+        ],
+        'related': [('/compress-pdf', 'Compress PDF'), ('/image-to-qr-code', 'Image to QR'), ('/qr-code-generator', 'All QR Types'), ('/id-card-to-pdf', 'ID Card to A4')],
+    },
+    '/google-form-qr-code-generator': {
+        'name': 'Google Form QR Code Generator',
+        'title': 'Google Form QR Code Generator Free (PNG & SVG) | DocBind',
+        'description': 'Convert any Google Form link into a crisp QR code for event registrations, attendance, surveys, and feedback posters. Free, no sign-up.',
+        'keywords': 'google form qr code generator, create qr code for google form, forms.gle qr code maker, survey qr code free, registration form qr',
+        'category': 'UtilitiesApplication',
+        'how_to': [
+            'Copy your Google Form link (forms.gle or docs.google.com/forms/...).',
+            'Paste the link into the Google Form URL box.',
+            'Optional: customize colors to match your event poster and pick Error Correction Q or H.',
+            'Download PNG (up to 2000×2000 px) or vector SVG for slides, banners, or printouts.',
+        ],
+        'features': [
+            ('Built for Events & Classes', 'Great for college fests, attendance sheets, customer feedback, and registration desks.'),
+            ('Sharp Print Quality', 'Vector SVG export scales cleanly on standees and auditorium screens.'),
+            ('Never Expires', 'Static QR code directly encodes your form URL with unlimited scans.'),
+        ],
+        'faqs': [
+            ('Do short forms.gle links work?', 'Yes. Both shortened forms.gle links and full docs.google.com/forms links work perfectly.'),
+            ('Can I track how many people filled the form?', 'Yes—Google Forms automatically records every submission inside your Responses tab.'),
+        ],
+        'related': [('/qr-code-generator', 'All QR Types'), ('/whatsapp-qr-code-generator', 'WhatsApp QR'), ('/pdf-to-qr-code', 'PDF to QR'), ('/youtube-qr-code-generator', 'YouTube QR')],
     },
 }
 

@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<!-- PDF.js for scanning QR codes inside PDF files -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script>
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    }
+</script>
+<style>
+    .qr-scan-tab {
+        transition: all 0.16s ease;
+    }
+    .qr-scan-tab.active {
+        background-color: #ffffff;
+        color: #4f46e5;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    @keyframes qrScanLine {
+        0% { top: 8%; opacity: 0.85; }
+        50% { top: 88%; opacity: 1; }
+        100% { top: 8%; opacity: 0.85; }
+    }
+    .qr-laser-line {
+        animation: qrScanLine 2.3s ease-in-out infinite;
+    }
+    .qr-drop-active {
+        border-color: #4f46e5 !important;
+        background-color: #eef2ff !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-[1140px] w-full mx-auto px-3 sm:px-5 lg:px-6 -mt-3">
+
+    <!-- Clean Compact Header + Create/Scan Switcher -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div class="min-w-0">
+            <h1 class="text-2xl md:text-[28px] font-extrabold font-heading text-slate-900 tracking-tight leading-tight">
+                {{ seo.name if seo and seo.name else 'Free QR Code Reader & Scanner' }}
+            </h1>
+            <p class="text-[13px] text-slate-500 mt-0.5">
+                Upload an image or PDF, paste a screenshot (<code>Ctrl+V</code>), or scan live — processed 100% in your browser.
+            </p>
+        </div>
+        <div class="inline-flex p-1 bg-white/90 border border-slate-200/80 rounded-2xl shadow-sm shrink-0 self-start sm:self-center">
+            <a href="/qr-code-generator" class="px-4 py-1.5 rounded-xl text-slate-600 hover:text-primary font-semibold text-xs inline-flex items-center gap-1.5 transition-colors">
+                <i class="fa-solid fa-qrcode"></i> Create QR
+            </a>
+            <a href="/qr-code-reader" class="px-4 py-1.5 rounded-xl bg-indigo-50 text-primary font-bold text-xs inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-expand"></i> Scan / Read QR
+            </a>
+        </div>
+    </div>
+
+    <!-- Clean 2-Pane Scanner Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- LEFT: Scanner Input Card -->
+        <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] p-5 sm:p-6 flex flex-col">
+            <!-- Upload / Camera Switch -->
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-0.5">
+                    <button type="button" id="qr-tab-upload" class="qr-scan-tab active px-3.5 py-1.5 rounded-lg text-xs text-slate-600 cursor-pointer inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload text-[11px]"></i> Upload / Paste
+                    </button>
+                    <button type="button" id="qr-tab-camera" class="qr-scan-tab px-3.5 py-1.5 rounded-lg text-xs text-slate-600 cursor-pointer inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-camera text-[11px]"></i> Live Camera
+                    </button>
+                </div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600">
+                    <i class="fa-solid fa-shield-halved"></i> Local only
+                </span>
+            </div>
+
+            <!-- Upload Panel -->
+            <div id="qr-reader-upload-panel" class="flex-1 flex flex-col">
+                <div id="qr-reader-dropzone" class="relative flex-1 min-h-[300px] flex flex-col items-center justify-center cursor-pointer rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/60 hover:border-indigo-300 hover:bg-indigo-50/25 p-8 text-center transition-all group">
+                    <div class="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-sm text-primary flex items-center justify-center text-2xl mb-4 group-hover:scale-105 group-hover:border-indigo-200 transition-all">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h2 class="text-base font-bold text-slate-800 mb-1">Drop QR image or PDF here</h2>
+                    <p class="text-xs text-slate-500 mb-5">or click anywhere to browse your device</p>
+                    <div class="flex flex-wrap justify-center gap-1.5">
+                        <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">JPG / PNG / WEBP</span>
+                        <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-500">PDF (up to 5 pages)</span>
+                        <span class="px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[10px] font-bold text-primary">Ctrl + V Paste</span>
+                    </div>
+                    <input type="file" id="qr-reader-file" accept="image/*,application/pdf,.pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                </div>
+
+                <!-- Loaded File Preview -->
+                <div id="qr-reader-preview-wrap" class="hidden flex-1 flex flex-col gap-3">
+                    <div class="flex-1 min-h-[240px] rounded-2xl bg-slate-50 border border-slate-200/80 p-4 flex items-center justify-center">
+                        <img id="qr-reader-preview-img" src="" alt="Uploaded QR preview" class="max-h-[260px] max-w-full rounded-xl object-contain bg-white p-2 shadow-sm">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <span id="qr-reader-file-label" class="text-xs font-semibold text-slate-700 truncate"></span>
+                        <button type="button" id="qr-reader-reset-btn" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 hover:text-primary text-xs font-bold text-slate-600 transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left text-[10px]"></i> Scan New
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Camera Panel -->
+            <div id="qr-reader-camera-panel" class="hidden flex-1 flex flex-col gap-3">
+                <div class="relative flex-1 min-h-[300px] rounded-2xl overflow-hidden bg-slate-900 flex items-center justify-center">
+                    <video id="qr-camera-video" playsinline muted class="w-full h-full object-cover max-h-[360px]"></video>
+                    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <div class="relative w-52 h-52 border-2 border-white/40 rounded-2xl overflow-hidden shadow-[0_0_0_9999px_rgba(15,23,42,0.42)]">
+                            <div class="qr-laser-line absolute left-2 right-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399]"></div>
+                        </div>
+                    </div>
+                    <span id="qr-camera-status" class="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold text-white bg-slate-900/75 backdrop-blur-sm py-1.5 px-3.5 rounded-full">
+                        Starting camera...
+                    </span>
+                </div>
+                <button type="button" id="qr-camera-stop-btn" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer">
+                    <i class="fa-solid fa-stop mr-1.5"></i> Stop Camera
+                </button>
+            </div>
+        </section>
+
+        <!-- RIGHT: Rich Extracted Result Card -->
+        <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-[0_4px_24px_-6px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col min-h-[390px]">
+
+            <!-- Empty State -->
+            <div id="qr-result-empty" class="flex-1 flex flex-col items-center justify-center text-center p-8">
+                <div class="relative w-20 h-20 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-indigo-300 flex items-center justify-center text-3xl mb-4">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span class="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-sm text-primary text-[11px] flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                </div>
+                <h2 class="text-base font-bold text-slate-800 mb-1">Result appears here instantly</h2>
+                <p class="text-xs text-slate-500 max-w-xs leading-relaxed mb-5">
+                    We automatically detect &amp; format the exact info you need:
+                </p>
+                <div class="flex flex-wrap justify-center gap-1.5 max-w-sm">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600"><i class="fa-solid fa-link text-indigo-500 mr-1"></i>Links</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600"><i class="fa-solid fa-indian-rupee-sign text-indigo-600 mr-1"></i>UPI</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600"><i class="fa-solid fa-wifi text-sky-500 mr-1"></i>Wi-Fi</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600"><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>WhatsApp</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600"><i class="fa-regular fa-address-card text-violet-500 mr-1"></i>vCard</span>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-[11px] font-semibold text-slate-600"><i class="fa-solid fa-align-left text-slate-500 mr-1"></i>Text</span>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="qr-result-error" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8">
+                <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-2xl mb-3">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <h2 class="text-base font-bold text-slate-800 mb-1">No QR code found</h2>
+                <p id="qr-result-error-msg" class="text-xs text-slate-500 max-w-xs leading-relaxed">
+                    Try cropping closer around the QR code or uploading a sharper image.
+                </p>
+            </div>
+
+            <!-- Parsed Rich Result Card -->
+            <div id="qr-result-content" class="hidden flex-1 flex flex-col">
+                <!-- Branded Type Header Banner -->
+                <div id="qr-result-header" class="px-5 py-4 flex items-center justify-between gap-3 bg-indigo-50 border-b border-indigo-100">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div id="qr-result-icon-wrap" class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center text-lg text-primary shrink-0">
+                            <i id="qr-result-icon" class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wider opacity-75">Detected</p>
+                            <h2 id="qr-result-type-badge" class="text-base font-extrabold leading-tight truncate">QR Code</h2>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 text-emerald-700 text-[10px] font-bold shrink-0">
+                        <i class="fa-solid fa-check"></i> Scanned
+                    </span>
+                </div>
+
+                <!-- Structured Fields + Actions -->
+                <div class="p-5 sm:p-6 flex-1 flex flex-col gap-4">
+                    <div id="qr-parsed-fields" class="space-y-3"></div>
+                    <div id="qr-parsed-actions" class="flex flex-wrap gap-2 pt-1"></div>
+
+                    <details class="mt-auto pt-3 border-t border-slate-100">
+                        <summary class="text-[11px] font-bold text-slate-400 hover:text-slate-600 cursor-pointer select-none">
+                            Show raw decoded string
+                        </summary>
+                        <div class="mt-2 flex items-start gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                            <pre id="qr-raw-text" class="text-[11px] text-slate-600 whitespace-pre-wrap break-all flex-1 font-mono"></pre>
+                            <button type="button" id="qr-copy-raw-btn" title="Copy raw data" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:text-primary text-xs text-slate-500 cursor-pointer shrink-0">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<canvas id="qr-work-canvas" class="hidden"></canvas>
+
+{% include 'partials/tool_seo_section.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/vendor/jsQR.js') }}"></script>
+<script src="{{ url_for('static', filename='js/qr_reader.js') }}"></script>
+{% endblock %}

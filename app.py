@@ -79,6 +79,12 @@ LIBREOFFICE_TIMEOUT = int(os.environ.get('LIBREOFFICE_TIMEOUT', '90'))
 MAX_EDIT_SESSIONS = int(os.environ.get('MAX_EDIT_SESSIONS', '20'))
 EDIT_SESSION_TTL_SECONDS = int(os.environ.get('EDIT_SESSION_TTL_SECONDS', '1800'))
 MAX_EXCEL_ROWS = int(os.environ.get('MAX_EXCEL_ROWS', '5000'))
+QR_UPLOAD_DIR = os.environ.get('QR_UPLOAD_DIR', os.path.join(tempfile.gettempdir(), 'docbind_qr_files'))
+QR_FILE_TTL_HOURS = max(1, int(os.environ.get('QR_FILE_TTL_HOURS', '168')))
+QR_MAX_STORAGE_MB = max(20, int(os.environ.get('QR_MAX_STORAGE_MB', '250')))
+ALLOWED_QR_IMAGE_EXTS = {'.png', '.jpg', '.jpeg', '.webp'}
+ALLOWED_QR_PDF_EXTS = {'.pdf'}
+QR_TOKEN_RE = re.compile(r'^[A-Za-z0-9_-]{16,40}$')
 
 ALLOWED_IMAGE_EXTS = {'.png', '.jpg', '.jpeg', '.tiff', '.tif'}
 ALLOWED_WORD_EXTS = {'.doc', '.docx', '.odt', '.rtf'}
@@ -128,6 +134,16 @@ SITEMAP_PATHS = [
     ('/protect-pdf', '0.8', 'monthly'),
     ('/unprotect-pdf', '0.8', 'monthly'),
     ('/watermark', '0.8', 'monthly'),
+    ('/qr-code-generator', '0.95', 'weekly'),
+    ('/qr-code-reader', '0.95', 'weekly'),
+    ('/whatsapp-qr-code-generator', '0.9', 'monthly'),
+    ('/instagram-qr-code-generator', '0.9', 'monthly'),
+    ('/youtube-qr-code-generator', '0.9', 'monthly'),
+    ('/upi-qr-code-generator', '0.9', 'monthly'),
+    ('/wifi-qr-code-generator', '0.85', 'monthly'),
+    ('/image-to-qr-code', '0.85', 'monthly'),
+    ('/pdf-to-qr-code', '0.85', 'monthly'),
+    ('/google-form-qr-code-generator', '0.85', 'monthly'),
     ('/about', '0.5', 'yearly'),
     ('/contact', '0.5', 'yearly'),
     ('/privacy-policy', '0.4', 'yearly'),
@@ -159,6 +175,27 @@ def _build_json_ld(path, seo, base_url):
             'name': SITE_NAME,
             'url': f"{base_url}/",
             'description': seo.get('description', ''),
+        })
+        featured_tools = [
+            ('Compress PDF (Exact KB)', f'{base_url}/compress-pdf'),
+            ('ID Card to A4 PDF', f'{base_url}/id-card-to-pdf'),
+            ('Free QR Code Generator', f'{base_url}/qr-code-generator'),
+            ('Free QR Code Reader & Scanner', f'{base_url}/qr-code-reader'),
+            ('WhatsApp QR Code Generator', f'{base_url}/whatsapp-qr-code-generator'),
+            ('UPI QR Code Generator', f'{base_url}/upi-qr-code-generator'),
+            ('Sign PDF (e-Sign)', f'{base_url}/sign-pdf'),
+            ('Edit PDF', f'{base_url}/edit'),
+            ('Merge PDF', f'{base_url}/merge'),
+            ('Split PDF', f'{base_url}/split'),
+            ('PDF to Word', f'{base_url}/pdf-to-word'),
+        ]
+        graph.append({
+            '@type': 'ItemList',
+            'name': f'{SITE_NAME} Featured Online Tools',
+            'itemListElement': [
+                {'@type': 'ListItem', 'position': i + 1, 'name': label, 'url': url}
+                for i, (label, url) in enumerate(featured_tools)
+            ],
         })
     elif seo.get('category'):
         graph.append({
@@ -473,6 +510,8 @@ def robots_txt():
         "User-agent: *\n"
         "Allow: /\n"
         "Disallow: /api/\n"
+        "Disallow: /q/\n"
+        "Disallow: /qr-file/\n"
         f"Sitemap: {base}/sitemap.xml\n"
     )
     return Response(body, mimetype='text/plain')
@@ -740,6 +779,247 @@ def rearrange_page():
 @app.route('/page-number')
 def page_number():
     return render_template('page_number.html')
+
+
+# ==========================================
+# QR CODE GENERATOR ROUTES & TEMP HOSTING
+# ==========================================
+QR_SUBTITLES = {
+    'url': 'Create & customize free QR codes for URLs, WhatsApp, Instagram, YouTube, UPI, Wi-Fi, Maps, Google Forms, Images & PDFs. Download crisp PNG, SVG, JPEG or WEBP.',
+    'whatsapp': 'Generate a free WhatsApp click-to-chat QR code with your country code, phone number, and optional pre-filled message.',
+    'instagram': 'Turn your Instagram @username, profile, post, or Reel link into a clean scannable QR code with optional logo.',
+    'youtube': 'Create a custom YouTube QR code for your channel, video, Shorts, or playlist in seconds — free and no watermark.',
+    'upi': 'Generate a static UPI payment QR code for Google Pay, PhonePe, Paytm & BHIM directly in your browser.',
+    'wifi': 'Create a Wi-Fi QR code so guests and customers connect instantly without typing long passwords. Processed 100% locally.',
+    'image': 'Upload a JPG/PNG/WEBP image or paste an image URL to generate a scannable QR code immediately.',
+    'pdf': 'Upload a PDF (menu, brochure, resume, notes) or paste a PDF link to turn it into a scannable QR code.',
+    'google_form': 'Convert any Google Form link into a print-ready QR code for events, classrooms, registrations & surveys.',
+}
+
+
+@app.route('/qr-code-generator')
+def qr_code_generator_page():
+    return render_template('qr_code.html', default_qr_type='url', qr_subtitle=QR_SUBTITLES['url'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/qr-code-reader')
+@app.route('/qr-scanner')
+def qr_code_reader_page():
+    return render_template('qr_reader.html')
+
+
+@app.route('/whatsapp-qr-code-generator')
+def whatsapp_qr_page():
+    return render_template('qr_code.html', default_qr_type='whatsapp', qr_subtitle=QR_SUBTITLES['whatsapp'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/instagram-qr-code-generator')
+def instagram_qr_page():
+    return render_template('qr_code.html', default_qr_type='instagram', qr_subtitle=QR_SUBTITLES['instagram'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/youtube-qr-code-generator')
+def youtube_qr_page():
+    return render_template('qr_code.html', default_qr_type='youtube', qr_subtitle=QR_SUBTITLES['youtube'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/upi-qr-code-generator')
+def upi_qr_page():
+    return render_template('qr_code.html', default_qr_type='upi', qr_subtitle=QR_SUBTITLES['upi'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/wifi-qr-code-generator')
+def wifi_qr_page():
+    return render_template('qr_code.html', default_qr_type='wifi', qr_subtitle=QR_SUBTITLES['wifi'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/image-to-qr-code')
+def image_to_qr_page():
+    return render_template('qr_code.html', default_qr_type='image', qr_subtitle=QR_SUBTITLES['image'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/pdf-to-qr-code')
+def pdf_to_qr_page():
+    return render_template('qr_code.html', default_qr_type='pdf', qr_subtitle=QR_SUBTITLES['pdf'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+@app.route('/google-form-qr-code-generator')
+def google_form_qr_page():
+    return render_template('qr_code.html', default_qr_type='google_form', qr_subtitle=QR_SUBTITLES['google_form'], qr_ttl_days=max(1, QR_FILE_TTL_HOURS // 24))
+
+
+def _format_size_label(num_bytes):
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.1f} KB"
+    return f"{num_bytes / (1024 * 1024):.2f} MB"
+
+
+def _cleanup_qr_files():
+    try:
+        os.makedirs(QR_UPLOAD_DIR, exist_ok=True)
+    except OSError:
+        return
+    now = time.time()
+    ttl_seconds = QR_FILE_TTL_HOURS * 3600
+    entries = []
+    for fname in os.listdir(QR_UPLOAD_DIR):
+        if not fname.endswith('.json'):
+            continue
+        meta_path = os.path.join(QR_UPLOAD_DIR, fname)
+        try:
+            with open(meta_path, 'r', encoding='utf-8') as f:
+                meta = json.load(f)
+            stored_path = os.path.join(QR_UPLOAD_DIR, os.path.basename(meta.get('stored_name', '')))
+            created_at = float(meta.get('created_at', 0))
+            size_bytes = int(meta.get('size_bytes', 0))
+            if (now - created_at) > ttl_seconds or not os.path.isfile(stored_path):
+                if os.path.isfile(stored_path):
+                    os.remove(stored_path)
+                os.remove(meta_path)
+            else:
+                entries.append((created_at, size_bytes, meta_path, stored_path))
+        except Exception:
+            try:
+                os.remove(meta_path)
+            except OSError:
+                pass
+
+    # Enforce total storage ceiling (evict oldest first)
+    max_bytes = QR_MAX_STORAGE_MB * 1024 * 1024
+    total_bytes = sum(e[1] for e in entries)
+    if total_bytes > max_bytes:
+        entries.sort(key=lambda e: e[0])
+        for _created, sz, meta_path, stored_path in entries:
+            if total_bytes <= max_bytes:
+                break
+            for p in (stored_path, meta_path):
+                try:
+                    if os.path.isfile(p):
+                        os.remove(p)
+                except OSError:
+                    pass
+            total_bytes -= sz
+
+
+def _load_qr_meta(token):
+    if not QR_TOKEN_RE.match(token or ''):
+        return None, None
+    _cleanup_qr_files()
+    meta_path = os.path.join(QR_UPLOAD_DIR, f"{token}.json")
+    if not os.path.isfile(meta_path):
+        return None, None
+    try:
+        with open(meta_path, 'r', encoding='utf-8') as f:
+            meta = json.load(f)
+        stored_name = os.path.basename(meta.get('stored_name', ''))
+        stored_path = os.path.join(QR_UPLOAD_DIR, stored_name)
+        if not os.path.isfile(stored_path):
+            return None, None
+        return meta, stored_path
+    except Exception:
+        return None, None
+
+
+@app.route('/api/qr-upload', methods=['POST'])
+def api_qr_upload():
+    file = request.files.get('file')
+    kind = (request.form.get('kind') or '').strip().lower()
+    if not file or not file.filename:
+        return jsonify({'error': 'Please choose a file to upload.'}), 400
+    if kind not in ('image', 'pdf'):
+        return jsonify({'error': 'Invalid file category.'}), 400
+
+    allowed = ALLOWED_QR_IMAGE_EXTS if kind == 'image' else ALLOWED_QR_PDF_EXTS
+    ext = os.path.splitext(file.filename)[1].lower()
+    if ext not in allowed:
+        expected = 'JPG, PNG, or WEBP image' if kind == 'image' else 'PDF file'
+        return jsonify({'error': f'Please upload a valid {expected}.'}), 400
+
+    _cleanup_qr_files()
+    os.makedirs(QR_UPLOAD_DIR, exist_ok=True)
+    token = secrets.token_urlsafe(16)
+    safe_orig = safe_upload_name(file.filename, f'file{ext}')
+    stored_name = f"{token}{ext}"
+    stored_path = os.path.join(QR_UPLOAD_DIR, stored_name)
+
+    file.save(stored_path)
+    size_bytes = os.path.getsize(stored_path)
+    if size_bytes == 0:
+        os.remove(stored_path)
+        return jsonify({'error': 'Uploaded file is empty.'}), 400
+
+    mimetype_map = {
+        '.png': 'image/png',
+        '.jpg': 'image/jpeg',
+        '.jpeg': 'image/jpeg',
+        '.webp': 'image/webp',
+        '.pdf': 'application/pdf',
+    }
+    meta = {
+        'token': token,
+        'kind': kind,
+        'original_name': safe_orig,
+        'stored_name': stored_name,
+        'mimetype': mimetype_map.get(ext, 'application/octet-stream'),
+        'size_bytes': size_bytes,
+        'size_label': _format_size_label(size_bytes),
+        'created_at': time.time(),
+    }
+    meta_path = os.path.join(QR_UPLOAD_DIR, f"{token}.json")
+    with open(meta_path, 'w', encoding='utf-8') as f:
+        json.dump(meta, f)
+
+    share_url = f"{get_base_url()}/q/{token}"
+    return jsonify({
+        'token': token,
+        'url': share_url,
+        'original_name': safe_orig,
+        'size_label': meta['size_label'],
+        'ttl_days': max(1, QR_FILE_TTL_HOURS // 24),
+    })
+
+
+@app.route('/q/<token>')
+def qr_viewer_page(token):
+    meta, _stored_path = _load_qr_meta(token)
+    if not meta:
+        resp = Response(
+            render_template(
+                'qr_viewer.html',
+                token='',
+                file_meta={'original_name': 'File Expired or Not Found', 'kind': 'missing', 'size_label': '0 B'},
+                ttl_days=max(1, QR_FILE_TTL_HOURS // 24),
+            ),
+            status=404,
+            mimetype='text/html',
+        )
+        resp.headers['X-Robots-Tag'] = 'noindex, nofollow'
+        return resp
+    resp = Response(
+        render_template('qr_viewer.html', token=token, file_meta=meta, ttl_days=max(1, QR_FILE_TTL_HOURS // 24)),
+        mimetype='text/html',
+    )
+    resp.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return resp
+
+
+@app.route('/qr-file/<token>')
+def qr_raw_file(token):
+    meta, stored_path = _load_qr_meta(token)
+    if not meta or not stored_path:
+        return jsonify({'error': 'File expired or not found.'}), 404
+    as_dl = request.args.get('dl') == '1'
+    resp = send_file(
+        stored_path,
+        mimetype=meta.get('mimetype', 'application/octet-stream'),
+        as_attachment=as_dl,
+        download_name=safe_upload_name(meta.get('original_name', 'file')),
+    )
+    resp.headers['X-Content-Type-Options'] = 'nosniff'
+    resp.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    return resp
 
 
 # ==========================================
